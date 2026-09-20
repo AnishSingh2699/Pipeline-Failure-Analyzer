@@ -1,3 +1,8 @@
+def read_log_file(file_path: str) -> str:
+    with open(file_path, "r") as file:
+        return file.read()
+
+
 def analyze_log(log: str) -> dict:
     """
     Analyze a pipeline log and identify a likely failure category.
@@ -46,3 +51,8 @@ def analyze_log(log: str) -> dict:
         "category": "Unknown",
         "matched_pattern": None,
     }
+
+if __name__ == "__main__":
+    log = read_log_file("pipeline.log")
+    result = analyze_log(log)
+    print(result)
