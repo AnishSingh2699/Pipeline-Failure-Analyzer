@@ -1,3 +1,5 @@
+import sys
+
 def read_log_file(file_path: str) -> str:
     with open(file_path, "r") as file:
         return file.read()
@@ -53,6 +55,13 @@ def analyze_log(log: str) -> dict:
     }
 
 if __name__ == "__main__":
-    log = read_log_file("pipeline.log")
+    if len(sys.argv) < 2:
+        print("Please provide a log file path")
+        sys.exit(1)
+
+    file_path = sys.argv[1]
+
+    log = read_log_file(file_path)
     result = analyze_log(log)
+
     print(result)
