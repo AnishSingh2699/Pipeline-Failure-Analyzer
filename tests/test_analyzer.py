@@ -7,6 +7,7 @@ def test_network_failure():
     result = analyze_log(log)
 
     assert result["category"] == "Network"
+    assert result["evidence"] == log
 
 
 def test_authentication_failure():

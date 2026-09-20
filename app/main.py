@@ -45,6 +45,7 @@ def analyze_log(log: str) -> dict:
                     return {
                         "category": category,
                         "matched_pattern": keyword,
+                        "evidence": line,
                     }
 
     return {
