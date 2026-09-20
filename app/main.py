@@ -10,23 +10,17 @@ def analyze_log(log: str) -> dict:
             "module not found",
             "no matching distribution",
             "package not found",
-            "npm install",
-            "pip install",
         ],
          "Authentication": [
             "authentication failed",
             "unauthorized",
             "access denied",
             "invalid token",
-            "401",
-            "403",
         ],
          "Network": [
             "connection timed out",
             "connection refused",
             "network unreachable",
-            "dns",
-            "timeout",
         ],
          "Build": [
             "build failed",

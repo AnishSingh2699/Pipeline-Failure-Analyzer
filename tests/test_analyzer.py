@@ -44,3 +44,24 @@ Pipeline finished."""
 
     assert result["category"] == "Network"
     assert result["evidence"] == "ERROR: Connection timed out while connecting to the database."
+
+def test_dependency_command_is_not_failure():
+    log = "INFO: Running pip install requests"
+
+    result = analyze_log(log)
+
+    assert result["category"] == "Unknown"
+
+def test_dns_configuration_is_not_failure():
+    log = "INFO: Configuring DNS settings"
+
+    result = analyze_log(log)
+
+    assert result["category"] == "Unknown"
+
+def test_http_status_code_without_context_is_not_failure():
+    log = "INFO: Retry policy configured for status code 401"
+
+    result = analyze_log(log)
+
+    assert result["category"] == "Unknown"
