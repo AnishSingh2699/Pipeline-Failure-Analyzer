@@ -3,7 +3,7 @@ def analyze_log(log: str) -> dict:
     Analyze a pipeline log and identify a likely failure category.
     """
 
-    log_lower = log.lower()
+    lines = log.splitlines()
 
     patterns = {
         "Dependency": [
@@ -13,7 +13,7 @@ def analyze_log(log: str) -> dict:
             "npm install",
             "pip install",
         ],
-        "Authentication": [
+         "Authentication": [
             "authentication failed",
             "unauthorized",
             "access denied",
@@ -21,14 +21,14 @@ def analyze_log(log: str) -> dict:
             "401",
             "403",
         ],
-        "Network": [
+         "Network": [
             "connection timed out",
             "connection refused",
             "network unreachable",
             "dns",
             "timeout",
         ],
-        "Build": [
+         "Build": [
             "build failed",
             "compilation failed",
             "compile error",
@@ -36,13 +36,16 @@ def analyze_log(log: str) -> dict:
         ],
     }
 
-    for category, keywords in patterns.items():
-        for keyword in keywords:
-            if keyword in log_lower:
-                return {
-                    "category": category,
-                    "matched_pattern": keyword,
-                }
+    for line in lines:
+        line_lower = line.lower()
+
+        for category, keywords in patterns.items():
+            for keyword in keywords:
+                if keyword in line_lower:
+                    return {
+                        "category": category,
+                        "matched_pattern": keyword,
+                    }
 
     return {
         "category": "Unknown",
