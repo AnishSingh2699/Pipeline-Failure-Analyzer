@@ -1,0 +1,68 @@
+import os
+import base64
+import requests
+
+ORGANIZATION = "anish-devops"
+PROJECT = "Pipeline-Failure-Analyzer"
+PIPELINE_ID = 1
+
+pat = os.environ["AZDO_PAT"]
+
+auth_string = base64.b64encode(f":{pat}".encode()).decode()
+
+headers = {
+    "Authorization": f"Basic {auth_string}"
+}
+
+def get_latest_run():
+    url = (
+        f"https://dev.azure.com/{ORGANIZATION}/{PROJECT}"
+        f"/_apis/pipelines/{PIPELINE_ID}/runs?api-version=7.1"
+    )
+
+    response = requests.get(url, headers=headers)
+
+    response.raise_for_status()
+
+    data = response.json()
+
+    return data["value"][0]
+
+def get_run_logs(run_id):
+    url = (
+        f"https://dev.azure.com/{ORGANIZATION}/{PROJECT}"
+        f"/_apis/pipelines/{PIPELINE_ID}/runs/{run_id}/logs"
+        f"?api-version=7.1"
+    )
+
+    response = requests.get(url, headers=headers)
+
+    response.raise_for_status()
+
+    return response.json()["logs"]
+
+def get_log_content(log):
+    log_url = log["url"] + "?$expand=signedContent&api-version=7.1"
+
+    response = requests.get(log_url, headers=headers)
+
+    response.raise_for_status()
+
+    log_data = response.json()
+
+    signed_url = log_data["signedContent"]["url"]
+
+    content_response = requests.get(signed_url)
+
+    content_response.raise_for_status()
+
+    return content_response.text
+
+def find_failure_log(logs):
+    for log in logs:
+        content = get_log_content(log)
+
+        if "##[error]" in content:
+            return content
+
+    return None

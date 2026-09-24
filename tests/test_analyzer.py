@@ -1,4 +1,4 @@
-from app.main import analyze_log
+from app.analyzer import analyze_log
 
 
 def test_network_failure():
