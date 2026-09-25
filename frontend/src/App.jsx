@@ -1,6 +1,29 @@
+import { useState } from 'react'
 import './App.css'
 
 function App() {
+  const [analysis, setAnalysis] = useState(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState(null)
+
+const analyzePipeline = async () => {
+  setLoading(true)
+  setError(null)
+
+
+  try {
+    const response = await fetch('http://127.0.0.1:8000/analyze')
+
+    const data = await response.json()
+
+    setAnalysis(data)
+  }  catch (err) {
+    setError(err.message)
+  }  finally {
+    setLoading(false)
+  }
+}
+
   return (
     <div className='app'>
   <header className='header'>
@@ -15,55 +38,64 @@ function App() {
   </header>
 
   <main>
+  {loading ? (
+    <section className='loading-card'>
+      <p className='label'>PIPELINE ANALYSIS</p>
+      <h2>ANALYZING...</h2>
+      <p>Fetching the latest pipeline result from Azure DevOps.</p>
+    </section>
+ ) : error ? (
+  <section className='error-card'>
+    <p className='label'>ERROR</p>
+    <h2>Unable to analyze pipeline</h2>
+    <p>{error}</p>
+  </section>
+) : analysis?.status === 'Succeeded' ? (
+  <section className='success-card'>
+    <p className='label'>PIPELINE STATUS</p>
+    <h2>PIPELINE SUCCESSFUL</h2>
+    <p>{analysis.message}</p>
+
+    <button onClick={analyzePipeline}>
+      ANALYZE AGAIN
+    </button>
+  </section>
+) : (
     <section className='pipeline-card'>
       <div className='pipeline-header'>
         <div>
           <p className='label'>LATEST PIPELINE</p>
-          <h2>20260924.2</h2>
+          <h2>{analysis ? analysis.run_name : 'Waiting...'}</h2>
         </div>
 
         <div className='failure-status'>
-          FAILED
+          {analysis ? analysis.status : 'WAITING'}
         </div>
       </div>
 
       <div className='failure-info'>
         <p className='label'>FAILURE CATEGORY</p>
-        <h2>NETWORK FAILURE</h2>
-        <p>connection timed out</p>
+        <h2>
+          {analysis ? analysis.analysis.category.toUpperCase() : 'WAITING'}
+        </h2>
+        <p>
+          {analysis ? analysis.analysis.matched_pattern : 'Waiting...'}
+        </p>
       </div>
 
       <div className='evidence'>
         <p className='label'>EVIDENCE</p>
         <p>
-          ERROR: Connection timed out while connecting to the database.
+          {analysis ? analysis.analysis.evidence : 'Waiting for analysis...'}
         </p>
       </div>
 
-      <button>ANALYZE AGAIN</button>
+      <button onClick={analyzePipeline} disabled={loading}>
+        {loading ? 'ANALYZING...' : 'ANALYZE AGAIN'}
+      </button>
     </section>
-
-    <section className='analysis'>
-      <p className='label'>ANALYSIS</p>
-
-      <div className='analysis-grid'>
-        <div className='analysis-card'>
-          <p className='label'>CATEGORY</p>
-          <h3>NETWORK</h3>
-        </div>
-
-        <div className='analysis-card'>
-          <p className='label'>RUN</p>
-          <h3>#5</h3>
-        </div>
-
-        <div className='analysis-card'>
-          <p className='label'>MATCHED PATTERN</p>
-          <h3>connection timed out</h3>
-        </div>
-      </div>
-    </section>
-  </main>
+  )}
+</main>
 </div>
   )
 }

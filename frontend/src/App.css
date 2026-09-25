@@ -154,3 +154,42 @@ button:hover {
   font-size: 18px;
   color: #e6e8ee;
 }
+
+.error-card {
+  background: #171a22;
+  border: 1px solid #70333a;
+  border-radius: 12px;
+  padding: 30px;
+  margin-bottom: 25px;
+}
+
+.error-card h2 {
+  margin: 8px 0;
+  color: #ff6b6b;
+  font-size: 22px;
+}
+
+.error-card p:last-child {
+  margin: 0;
+  color: #b8bdc8;
+  font-size: 15px;
+}
+
+.loading-card {
+  background: #171a22;
+  border: 1px solid #2a2e39;
+  border-radius: 12px;
+  padding: 40px 30px;
+  text-align: center;
+}
+
+.loading-card h2 {
+  margin: 12px 0;
+  font-size: 24px;
+}
+
+.loading-card p:last-child {
+  margin: 0;
+  color: #8f96a3;
+  font-size: 15px;
+}
