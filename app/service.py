@@ -5,6 +5,7 @@ from app.azure_devops import (
 )
 
 from app.analyzer import analyze_log
+from app.database import get_connection
 
 
 def analyze_latest_run():
@@ -27,6 +28,44 @@ def analyze_latest_run():
         }
 
     analysis = analyze_log(failure_log)
+
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute(
+    """
+    INSERT INTO pipeline_runs (
+        run_id,
+        run_name,
+        status,
+        category,
+        matched_pattern,
+        evidence,
+        analyzed_at
+    )
+    VALUES (
+        %s,
+        %s,
+        %s,
+        %s,
+        %s,
+        %s,
+        CURRENT_TIMESTAMP
+    )
+    """,
+    (
+        run["id"],
+        run["name"],
+        "Failed",
+        analysis["category"],
+        analysis["matched_pattern"],
+        analysis["evidence"],
+    )
+)
+
+    connection.commit()
+    cursor.close()
+    connection.close()
 
     return {
         "status": "Failed",
