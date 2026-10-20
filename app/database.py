@@ -16,3 +16,38 @@ def get_connection():
         user=username,
         password=password
     )
+
+def get_pipeline_history():
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute(
+        """
+
+        SELECT 
+            id,
+            run_id,
+            run_name,
+            status,
+            category,
+            matched_pattern,
+            evidence,
+            analyzed_at
+        FROM pipeline_runs
+        ORDER BY analyzed_at DESC
+        """
+    )
+
+    rows = cursor.fetchall()
+
+    column_names = [column.name for column in cursor.description]
+
+    history = [
+        dict(zip(column_names, row))
+        for row in rows
+    ]
+
+    cursor.close()
+    connection.close()
+
+    return history

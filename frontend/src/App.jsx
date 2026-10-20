@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import './App.css'
 
 function App() {
   const [analysis, setAnalysis] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
+  const [history, setHistory] = useState([])
 
 const analyzePipeline = async () => {
   setLoading(true)
@@ -17,12 +18,28 @@ const analyzePipeline = async () => {
     const data = await response.json()
 
     setAnalysis(data)
+    await fetchHistory()
   }  catch (err) {
     setError(err.message)
   }  finally {
     setLoading(false)
   }
 }
+
+const fetchHistory = async() => {
+  try {
+    const response = await fetch('http://127.0.0.1:8000/history')
+    const data = await response.json()
+
+    setHistory(data)
+  } catch (err) {
+    console.error("Unable to fetch history:", err)
+  }
+}
+
+useEffect(() => {
+  fetchHistory()
+}, [])
 
   return (
     <div className='app'>
@@ -95,6 +112,27 @@ const analyzePipeline = async () => {
       </button>
     </section>
   )}
+  
+  <section className='history-section'>
+    <h2>Analysis History</h2>
+
+    {history.length === 0 ? (
+      <p>No analysis history found.</p>
+    ) : (
+      history.map((item) => (
+        <div className='history-card' key={item.id}>
+          <h3>{item.run_name}</h3>
+          <p>Status: {item.status}</p>
+          <p>Category: {item.category}</p>
+          <p>Pattern: {item.matched_pattern}</p>
+          <p>Evidence: {item.evidence}</p>
+          <p>Analyzed at: {item.analyzed_at}</p>
+        </div>
+      ))
+    )}
+  </section>
+
+
 </main>
 </div>
   )

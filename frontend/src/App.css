@@ -193,3 +193,75 @@ button:hover {
   color: #8f96a3;
   font-size: 15px;
 }
+
+
+/* Analysis history */
+.history-section {
+  margin-top: 35px;
+}
+
+.history-section > h2 {
+  margin: 0 0 20px;
+  font-size: 22px;
+}
+
+.history-card {
+  background: #171a22;
+  border: 1px solid #2a2e39;
+  border-radius: 10px;
+  padding: 22px;
+  margin-bottom: 15px;
+  min-width: 0;
+}
+
+.history-card h3 {
+  margin: 0 0 14px;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+
+.history-card p {
+  margin: 8px 0;
+  color: #b8bdc8;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.history-card p:last-child {
+  color: #8f96a3;
+  font-size: 12px;
+}
+
+.history-card p:nth-of-type(4) {
+  background: #101218;
+  border: 1px solid #2a2e39;
+  border-radius: 6px;
+  padding: 12px;
+  font-family: monospace;
+  overflow-wrap: anywhere;
+}
+
+/* Smaller screens */
+@media (max-width: 768px) {
+  .app {
+    padding: 25px 18px;
+  }
+
+  .header {
+    gap: 16px;
+    align-items: flex-start;
+  }
+
+  .header h1 {
+    font-size: 23px;
+  }
+
+  .pipeline-card,
+  .error-card {
+    padding: 22px;
+  }
+
+  .history-card {
+    padding: 18px;
+  }
+}

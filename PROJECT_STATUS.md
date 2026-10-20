@@ -1,43 +1,38 @@
 # PROJECT_STATUS.md
 
-## Azure DevOps Pipeline Failure Analyzer --- Project Handoff / Status
+## Azure DevOps Pipeline Failure Analyzer — Project Handoff / Status
 
-**Last updated:** 2026-09-30
-**Owner:** Anish Singh\
-**Project path:** `D:\Pipeline-Failure-Analyzer`\
-**GitHub:**
+**Last updated:** 2026-10-20  
+**Owner:** Anish Singh  
+**Project path:** `D:\Pipeline-Failure-Analyzer`  
+**GitHub:**  
 `https://github.com/AnishSingh2699/Pipeline-Failure-Analyzer.git`
 
-------------------------------------------------------------------------
+---
 
 ## 1. Purpose of this file
 
-This file is a handoff/context document for continuing the **Azure
-DevOps Pipeline Failure Analyzer** project in a new ChatGPT conversation
-if the original project chat becomes unavailable, paused, or limited.
+This is the project's handoff and continuity document. Use it to continue work in a new ChatGPT conversation if the original project chat becomes unavailable, paused, or limited.
 
-When continuing from this file:
+When continuing:
 
--   Do not restart the project from scratch.
--   Preserve the current architecture and working functionality unless a
-    deliberate change is discussed.
--   Explain new concepts incrementally.
--   The user is learning Python and PostgreSQL from a beginner level.
--   The user prefers practical, direct explanations and wants to
-    understand the code rather than blindly copy/paste it.
--   For Python explanations, **do not compare Python to Java or C++**.
-    The user explicitly finds those comparisons overwhelming.
--   Do not unnecessarily polish/restructure working code when the
-    current task is a new feature.
--   Keep postponed improvements as backlog items rather than derailing
-    the current milestone.
+- Do not restart the project from scratch.
+- Preserve the existing architecture and working functionality unless a deliberate change is discussed.
+- Explain new concepts incrementally.
+- The user is learning Python, PostgreSQL, and React from a beginner level.
+- The user prefers practical explanations and wants to understand the code rather than blindly copy and paste it.
+- For Python explanations, **do not compare Python to Java or C++**. Those comparisons are overwhelming for the user.
+- Avoid unnecessary refactoring or polishing when working on a new feature.
+- Keep postponed improvements in a backlog rather than derailing the current milestone.
+- The user prefers a warm, informal, buddy-like tone, direct explanations, and no exaggerated praise.
+- Work flexibly around the user's shifts and available time. Do not impose a rigid daily schedule.
+- When the project reaches the demo/viva stage, provide a comprehensive walkthrough of the code so the user can explain the implementation confidently.
 
-------------------------------------------------------------------------
+---
 
-## 2. Project / academic context
+## 2. Project and academic context
 
-The project is being developed as the user's Wipro BITS WILP / MTech
-dissertation project.
+The project is being developed for the user's Wipro–BITS WILP / MTech dissertation.
 
 ### Chosen topic
 
@@ -45,116 +40,91 @@ dissertation project.
 
 Original motivation:
 
-> Avoid manually reading large Azure DevOps pipeline logs and identify
-> the likely cause of a pipeline failure automatically.
+> Avoid manually reading large Azure DevOps pipeline logs and identify the likely cause of a pipeline failure automatically.
 
-The project is intended to be a genuine development project, not just
-documentation.
+This is a genuine software development project, not a documentation-only project.
 
-The user wants:
+The intended technology stack is:
 
--   Azure DevOps integration
--   Python/FastAPI backend
--   Rule-based failure analysis as a baseline
--   React frontend
--   PostgreSQL database
--   Historical analysis storage
--   Later, a more intelligent analysis layer
--   Realistic / enterprise-like Azure DevOps pipeline logs for the
-    official demonstration
--   A project simple enough that the user can understand and defend
-    every component in a viva
+- Azure DevOps REST API
+- Python
+- FastAPI
+- Rule-based failure analysis as the baseline
+- React + Vite
+- PostgreSQL
+- A more intelligent analysis layer at a later stage
 
-The user does **not** want an unnecessarily high-end AI system.
+The project should be sufficiently realistic for an academic demonstration while remaining understandable enough for the user to explain and defend every component in a viva.
 
-------------------------------------------------------------------------
+The user does not want an unnecessarily complicated, high-end AI system or paid subscriptions for the core project.
 
-## 3. Academic requirements learned so far
+### Academic requirements
 
-The BITS dissertation documents reviewed during September 2026 indicate:
+The BITS dissertation instructions reviewed in September 2026 indicated that the outline should cover:
 
--   The outline must define the problem, purpose/outcome, methodology,
-    literature review/background, benefits, and a detailed 16-week plan.
--   The 16-week plan should contain identifiable activities, durations,
-    and tangible deliverables.
--   The mid-semester evaluation occurs after approximately 8 weeks.
--   The final evaluation occurs after approximately 16 weeks.
--   Supervisor interaction, presentation, viva, report quality,
-    technical content, creative/rational thinking, and ability to
-    discuss alternatives/benefits/limitations matter.
--   The project should therefore produce measurable technical evidence
-    as development progresses.
+- Problem definition
+- Purpose and expected outcome
+- Methodology
+- Literature review/background
+- Benefits
+- A detailed 16-week project plan with activities, durations, and deliverables
 
-There was an administrative inconsistency in the supplied BITS
-instructions concerning the number of examiners:
+The mid-semester evaluation occurs at approximately eight weeks and the final evaluation at approximately sixteen weeks.
 
--   Immediate outline instructions mentioned **1 Wipro supervisor + 1
-    Wipro examiner**.
--   Other mid/final instructions referred to **two examiners**.
+Supervisor interaction, presentations, viva, technical content, report quality, and the ability to discuss alternatives, benefits, and limitations are relevant.
 
-This did **not** change the technical project roadmap.
+An administrative inconsistency existed in the supplied instructions regarding the number of examiners. This did not affect the technical roadmap.
 
-------------------------------------------------------------------------
+---
 
-## 4. Current high-level architecture
+## 3. Current architecture
 
-Current architecture:
+The project now has a working path from Azure DevOps to PostgreSQL and back to the React dashboard.
 
-``` text
-Azure DevOps
-     |
-     v
-Pipeline Run
-     |
-     v
-Azure DevOps REST API
-     |
-     v
-Python / FastAPI Backend
-     |
-     v
-Log Analyzer
-     |
-     v
-React Frontend
+```text
+                    Azure DevOps
+                         |
+                         v
+                  Latest Pipeline Run
+                         |
+                         v
+                  Azure DevOps REST API
+                         |
+                         v
+                    FastAPI Backend
+                         |
+                         v
+                    Python Analyzer
+                         |
+                         v
+                     PostgreSQL
+                         |
+                         v
+                 Analysis History API
+                         |
+                         v
+                   React Dashboard
 ```
 
-Target architecture after PostgreSQL:
+The `/analyze` endpoint retrieves and analyzes the latest pipeline run. Failed-run analysis results are stored in PostgreSQL.
 
-``` text
-Azure DevOps
-     |
-     v
-FastAPI
-     |
-     v
-Analyzer
-     |
-     +------> PostgreSQL
-     |          |
-     |          v
-     |       History
-     |
-     v
-React Dashboard
-```
+The `/history` endpoint retrieves previously stored analysis records from PostgreSQL and returns them to React.
 
-Eventually the React dashboard should be able to show current analysis
-and historical pipeline analyses.
+The React dashboard displays the latest analysis separately from the historical records.
 
-------------------------------------------------------------------------
+---
 
-## 5. Current local environment
+## 4. Local development environment
 
-Project:
+Project directory:
 
-``` text
+```text
 D:\Pipeline-Failure-Analyzer
 ```
 
 Expected project structure:
 
-``` text
+```text
 D:\Pipeline-Failure-Analyzer
 |
 +-- app/
@@ -190,57 +160,83 @@ D:\Pipeline-Failure-Analyzer
         +-- assets/
 ```
 
-Installed versions / tools:
+Installed environment and tools:
 
--   Python 3.13.15
--   pip 26.2.1
--   Git 2.55.0.windows.5
--   Node 24.21.0
--   npm 12.0.2
--   Docker Desktop 29.7.2
--   Docker Compose 5.5.1
--   WSL 2.7.14.0
--   FastAPI 0.141.1
--   Uvicorn 0.53.0
--   requests 2.34.2
--   React + Vite frontend
--   PostgreSQL 18 has now been installed
--   pgAdmin 4 is installed and working
+- Python 3.13.15
+- pip 26.2.1
+- Git 2.55.0.windows.5
+- Node.js 24.21.0
+- npm 12.0.2
+- Docker Desktop 29.7.2
+- Docker Compose 5.5.1
+- WSL 2.7.14.0
+- FastAPI 0.141.1
+- Uvicorn 0.53.0
+- requests 2.34.2
+- React + Vite
+- PostgreSQL 18
+- pgAdmin 4
+- Python PostgreSQL driver: `psycopg[binary]`
+- pytest 9.1.1
 
 The project uses a Python virtual environment:
 
-``` text
+```text
 .venv
 ```
 
-The user generally works from PowerShell in the project directory.
+The user generally works in PowerShell from the project directory.
 
-------------------------------------------------------------------------
+Start the backend from the project root:
 
-## 6. Git / GitHub status
+```powershell
+uvicorn app.main:app --reload
+```
+
+Start the frontend from the `frontend` directory:
+
+```powershell
+npm run dev
+```
+
+The local frontend normally runs at:
+
+```text
+http://localhost:5173
+```
+
+The backend normally runs at:
+
+```text
+http://127.0.0.1:8000
+```
+
+---
+
+## 5. Git and GitHub status
 
 Git branch:
 
-``` text
+```text
 main
 ```
 
 GitHub repository:
 
-``` text
+```text
 https://github.com/AnishSingh2699/Pipeline-Failure-Analyzer.git
 ```
 
 Git identity:
 
-``` text
+```text
 Name: Anish Singh
 Email: anishs2699@gmail.com
 ```
 
-Important commits so far:
+Important existing commits, oldest to newest:
 
-``` text
+```text
 5c4a50d Initial project structure
 5dd934d Add initial log analyzer and tests
 ea8a124 Process pipeline logs line by line
@@ -252,26 +248,57 @@ ee0746a Added FastAPI backend and React frontend
 0dc0d1c Add frontend pipeline states
 ```
 
-Latest known Git state:
+### Current Git status — 2026-10-20
 
-``` text
+The history feature has been implemented locally, but **the latest changes have not yet been committed or pushed**.
+
+The most recent `git status` showed:
+
+```text
 On branch main
 Your branch is up to date with 'origin/main'.
 
-nothing to commit, working tree clean
+Changes not staged for commit:
+    modified: app/database.py
+    modified: app/main.py
+    modified: frontend/src/App.css
+    modified: frontend/src/App.jsx
+
+no changes added to commit
 ```
 
-The latest successful push was:
+The latest test run returned:
 
-``` text
-0d437a6..0dc0d1c main -> main
+```text
+7 passed in 0.19s
 ```
 
-Windows Git produced harmless LF/CRLF warnings for some frontend files.
+The four modified files are the intended changes for the history milestone.
 
-`.gitignore` includes at least:
+The user reviewed `git diff`. Git produced harmless LF/CRLF line-ending warnings for the frontend files.
 
-``` text
+### Pending commit
+
+After reviewing the final diff and confirming the tests still pass, stage and commit the four intended files:
+
+```powershell
+git add app/database.py app/main.py frontend/src/App.jsx frontend/src/App.css
+git commit -m "Add pipeline analysis history dashboard"
+git status
+git log -1 --oneline
+```
+
+Then, if the commit is correct, push it:
+
+```powershell
+git push origin main
+```
+
+Do not claim the commit or push has happened until the commands succeed.
+
+The `.gitignore` includes at least:
+
+```text
 .venv/
 __pycache__/
 .pytest_cache/
@@ -282,49 +309,47 @@ frontend/node_modules/
 frontend/dist/
 ```
 
-------------------------------------------------------------------------
+Explicitly staging the four intended files avoids accidentally committing secrets or unrelated changes.
 
-## 7. Azure DevOps environment
+---
+
+## 6. Azure DevOps environment
 
 Organization:
 
-``` text
+```text
 anish-devops
 ```
 
 Project:
 
-``` text
+```text
 Pipeline-Failure-Analyzer
 ```
 
 Pipeline ID:
 
-``` text
+```text
 1
 ```
 
-The project is currently connected to Azure DevOps through REST API
-calls.
+The application connects to Azure DevOps through REST API calls.
 
-The current PAT is stored in the terminal environment and has **not**
-been pasted into ChatGPT.
+The Personal Access Token is stored in the terminal environment variable:
 
-Current environment variable:
-
-``` text
+```text
 AZDO_PAT
 ```
 
-Example of setting it in PowerShell:
+Set it in PowerShell when needed:
 
-``` powershell
+```powershell
 $env:AZDO_PAT = "YOUR_ACTUAL_PAT"
 ```
 
-Verify:
+Check whether it is set:
 
-``` powershell
+```powershell
 if ($env:AZDO_PAT) {
     Write-Host "PAT is set"
 } else {
@@ -332,21 +357,17 @@ if ($env:AZDO_PAT) {
 }
 ```
 
-Do NOT ask the user to paste the PAT.
+The actual PAT has not been shared in ChatGPT. **Never ask the user to paste it.**
 
-If the terminal is closed, the session-level environment variable
-disappears.
+The PAT has Build read-only scope and a 30-day expiration. A session-level environment variable disappears when the relevant terminal session closes.
 
-The current PAT was created with Build read-only scope and a 30-day
-expiration.
+---
 
-------------------------------------------------------------------------
+## 7. Azure DevOps authentication
 
-## 8. Authentication implementation
+In `app/azure_devops.py`, authentication is implemented using the PAT and HTTP Basic Authentication:
 
-In `app/azure_devops.py`:
-
-``` python
+```python
 pat = os.environ["AZDO_PAT"]
 
 auth_string = base64.b64encode(
@@ -358,37 +379,34 @@ headers = {
 }
 ```
 
-Important concepts already explained to the user:
+Concepts already explained:
 
--   `f":{pat}"` creates a string like `:PAT`
--   Azure DevOps uses the PAT as the password portion of Basic
-    Authentication
--   `.encode()` converts the string into bytes
--   `base64.b64encode()` encodes those bytes
--   `.decode()` converts the encoded bytes back into a string
--   `headers` is a Python dictionary containing the HTTP Authorization
-    header
--   `requests.get(url, headers=headers)` sends that header
--   Base64 is **encoding, not encryption**
+- `f":{pat}"` constructs a string containing a colon followed by the PAT.
+- Azure DevOps uses the PAT as the password portion of Basic Authentication.
+- `.encode()` converts the string to bytes.
+- `base64.b64encode()` encodes those bytes.
+- `.decode()` converts the encoded result back to a string.
+- `headers` is a Python dictionary containing the HTTP Authorization header.
+- `requests.get(url, headers=headers)` sends the request with that header.
+- Base64 is encoding, not encryption.
 
 Supervisor-level explanation:
 
-> We're authenticating to Azure DevOps using a Personal Access Token. We
-> take the PAT from the environment variable, prepend a colon because
-> Azure DevOps uses the PAT as the password portion of Basic
-> Authentication, encode the resulting `:PAT` string using Base64, and
-> then send it in the HTTP Authorization header with the Basic
-> authentication scheme.
+> We're authenticating to Azure DevOps using a Personal Access Token. We retrieve the PAT from an environment variable, prepend a colon because Azure DevOps uses the PAT as the password portion of Basic Authentication, encode the resulting string using Base64, and send it in the HTTP Authorization header.
 
-------------------------------------------------------------------------
+---
 
-## 9. Current Python analyzer
+## 8. Current Python analyzer
 
-### `app/analyzer.py`
+File:
 
-Current baseline analyzer:
+```text
+app/analyzer.py
+```
 
-``` python
+Current baseline implementation:
+
+```python
 def analyze_log(log: str) -> dict:
     """
     Analyze a pipeline log and identify a likely failure category.
@@ -439,49 +457,45 @@ def analyze_log(log: str) -> dict:
     }
 ```
 
-This is intentionally a **rule-based baseline**.
+This is intentionally a rule-based baseline.
 
-The user deliberately removed broad patterns such as:
+Behavior:
 
-``` text
-npm install
-pip install
+1. Split the log into lines.
+2. Check each line.
+3. Convert the current line to lowercase.
+4. Compare it with the configured failure keywords.
+5. Return the first matching category, keyword, and original evidence line.
+6. Return `Unknown` if nothing matches.
+
+Broad patterns such as `npm install` and `pip install` were deliberately removed because they can cause false positives.
+
+The user understands the following Python concepts:
+
+- `splitlines()`
+- Dictionaries and lists
+- Nested loops
+- `.lower()`
+- Substring matching using `in`
+- `return`
+- `None`
+- Function parameters and return values
+
+Keep the analyzer straightforward for now. Do not rewrite it unnecessarily during unrelated tasks.
+
+---
+
+## 9. Azure DevOps integration
+
+File:
+
+```text
+app/azure_devops.py
 ```
-
-because they could create false positives.
-
-Current analyzer behavior:
-
--   Splits the log into lines.
--   Checks each line.
--   Converts the line to lowercase.
--   Checks categories and keywords.
--   Returns immediately on the first matching failure.
--   Returns the matched category, pattern, and evidence line.
--   Returns `Unknown` when nothing matches.
-
-The user understands the following concepts:
-
--   `splitlines()`
--   dictionaries
--   nested loops
--   `.lower()`
--   substring matching with `in`
--   `return`
--   `None`
--   function parameters and return values
-
-Do not unnecessarily rewrite the analyzer while working on PostgreSQL.
-
-------------------------------------------------------------------------
-
-## 10. Azure DevOps integration
-
-### `app/azure_devops.py`
 
 Current implementation:
 
-``` python
+```python
 import os
 import base64
 
@@ -558,25 +572,36 @@ def find_failure_log(logs):
     return None
 ```
 
-Each function has been tested independently:
+These functions have been tested independently:
 
--   `get_latest_run()` works.
--   `get_run_logs()` works and returned 11 log metadata objects.
--   `get_log_content()` worked for a specific log.
--   `find_failure_log()` works.
+- `get_latest_run()` works.
+- `get_run_logs()` works and returned 11 log metadata objects.
+- `get_log_content()` worked for a specific log.
+- `find_failure_log()` works.
 
-------------------------------------------------------------------------
+A failed run can require many sequential API requests. Performance improvements are deferred to the backlog.
 
-## 11. Current service layer
+---
 
-### `app/service.py`
+## 10. Current service layer and persistence
 
-``` python
+File:
+
+```text
+app/service.py
+```
+
+The service retrieves the latest pipeline run, finds a failure log when needed, analyzes it, and stores the result in PostgreSQL.
+
+Current implementation:
+
+```python
 from app.azure_devops import (
     get_latest_run,
     get_run_logs,
     find_failure_log,
 )
+
 from app.analyzer import analyze_log
 from app.database import get_connection
 
@@ -647,31 +672,159 @@ def analyze_latest_run():
     }
 ```
 
-Important behavior:
+Current behavior:
 
--   Successful pipeline:
-    -   stops after checking the run result
-    -   does not download logs
--   Failed pipeline:
-    -   gets logs
-    -   finds a log containing `##[error]`
-    -   sends that content to the analyzer
--   Failed pipeline with no usable failure log:
-    -   returns a specific message
--   Analyzer cannot classify:
-    -   returns `Unknown`
+- Successful runs return a success response without downloading logs or inserting a history row.
+- Failed runs retrieve logs and search for a log containing `##[error]`.
+- If no suitable failure log is found, the service returns a message.
+- If a failure log is found, the analyzer classifies it.
+- The analysis is inserted into PostgreSQL and committed.
+- The cursor and connection are closed after insertion.
+- A new history row is created every time a failed run is successfully analyzed.
 
-------------------------------------------------------------------------
+Repeated analysis of the same Azure DevOps run therefore creates duplicate history records. This is known and intentionally deferred.
+
+---
+
+## 11. PostgreSQL configuration and database layer
+
+PostgreSQL 18 and pgAdmin 4 are installed and working.
+
+Database:
+
+```text
+pipeline_analyzer
+```
+
+Schema:
+
+```text
+public
+```
+
+Table:
+
+```text
+pipeline_runs
+```
+
+Table columns:
+
+| Column | Purpose |
+|---|---|
+| `id` | Integer identity primary key |
+| `run_id` | Azure DevOps pipeline run ID |
+| `run_name` | Pipeline run name |
+| `status` | Analysis status |
+| `category` | Identified failure category |
+| `matched_pattern` | Matched keyword; nullable |
+| `evidence` | Evidence line; nullable |
+| `analyzed_at` | Timestamp of the analysis |
+
+The database password is supplied through the environment variable:
+
+```text
+POSTGRES_PASSWORD
+```
+
+Do not ask the user to share the actual password.
+
+### `app/database.py`
+
+The file currently contains a reusable connection function and the new history retrieval function:
+
+```python
+import os
+import psycopg
+
+password = os.environ["POSTGRES_PASSWORD"]
+
+host = "localhost"
+port = 5432
+database = "pipeline_analyzer"
+username = "postgres"
+
+
+def get_connection():
+    return psycopg.connect(
+        host=host,
+        port=port,
+        dbname=database,
+        user=username,
+        password=password
+    )
+
+
+def get_pipeline_history():
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute(
+        """
+        SELECT
+            id,
+            run_id,
+            run_name,
+            status,
+            category,
+            matched_pattern,
+            evidence,
+            analyzed_at
+        FROM pipeline_runs
+        ORDER BY analyzed_at DESC
+        """
+    )
+
+    rows = cursor.fetchall()
+
+    column_names = [column.name for column in cursor.description]
+
+    history = [
+        dict(zip(column_names, row))
+        for row in rows
+    ]
+
+    cursor.close()
+    connection.close()
+
+    return history
+```
+
+The history query returns all saved analysis records, newest first.
+
+The function:
+
+1. Opens a database connection.
+2. Creates a cursor.
+3. Executes a `SELECT` query.
+4. Retrieves all rows using `fetchall()`.
+5. Gets the returned column names from `cursor.description`.
+6. Converts each row into a dictionary using `dict(zip(...))`.
+7. Closes the cursor and connection.
+8. Returns the history list.
+
+The resulting list of dictionaries can be serialized by FastAPI into JSON.
+
+A future improvement is to ensure the database connection and cursor are closed even if the query raises an exception. This is not the current milestone's priority.
+
+---
 
 ## 12. Current FastAPI backend
 
-### `app/main.py`
+File:
 
-``` python
+```text
+app/main.py
+```
+
+Current implementation:
+
+```python
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.service import analyze_latest_run
+from app.database import get_pipeline_history
 
 
 app = FastAPI()
@@ -692,44 +845,44 @@ def root():
 @app.get("/analyze")
 def analyze():
     return analyze_latest_run()
+
+
+@app.get("/history")
+def history():
+    return get_pipeline_history()
 ```
 
-Run with:
+### Working endpoints
 
-``` powershell
-uvicorn app.main:app --reload
-```
+| Endpoint | Purpose |
+|---|---|
+| `GET /` | Confirms the API is running |
+| `GET /analyze` | Analyzes the latest Azure DevOps pipeline run |
+| `GET /history` | Retrieves stored analysis records from PostgreSQL |
 
-Known working endpoints:
+CORS has been configured for the Vite frontend at `http://localhost:5173`.
 
-``` text
-GET /
-GET /analyze
-```
+A `/favicon.ico` 404 was observed previously and is harmless.
 
-CORS was fixed successfully for the React frontend.
+---
 
-`/favicon.ico` returning 404 was observed and is harmless.
+## 13. React frontend and current history implementation
 
-------------------------------------------------------------------------
+The frontend is built with React and Vite.
 
-## 13. React frontend
+Main entry flow:
 
-The frontend is React + Vite.
-
-Main flow:
-
-``` text
+```text
 index.html
-   ↓
+    ↓
 main.jsx
-   ↓
+    ↓
 <App />
 ```
 
-### `frontend/src/main.jsx`
+`frontend/src/main.jsx`:
 
-``` jsx
+```jsx
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
@@ -742,94 +895,140 @@ createRoot(document.getElementById('root')).render(
 )
 ```
 
-The user has learned the basic React concepts used here:
+The user has learned the basic React concepts used in this project:
 
--   component
--   JSX
--   `useState`
--   `onClick`
--   `{value}`
--   conditional rendering
--   `fetch`
--   async functions
--   loading/error/success states
--   HMR
+- Components
+- JSX
+- `useState`
+- `useEffect`
+- `onClick`
+- `{value}` expressions
+- Conditional rendering
+- `fetch`
+- Async functions and `await`
+- Loading, error, success, and failure states
+- Vite and hot module replacement
 
-------------------------------------------------------------------------
+### Current `frontend/src/App.jsx` additions
 
-## 14. Current frontend behavior
+The component imports both React hooks:
 
-`frontend/src/App.jsx` currently has these states:
-
-1.  Loading
-2.  Error
-3.  Success
-4.  Failure / waiting
-
-The application calls:
-
-``` text
-http://127.0.0.1:8000/analyze
+```jsx
+import { useState, useEffect } from 'react'
 ```
 
-The user specifically liked the loading state replacing the result area
-while Azure DevOps is being queried.
+It has a history state:
 
-Current intended behavior:
-
-``` text
-User clicks ANALYZE AGAIN
-        ↓
-loading = true
-        ↓
-"ANALYZING..."
-        ↓
-FastAPI request
-        ↓
-Azure DevOps
-        ↓
-response
-        ↓
-success OR failure OR error
+```jsx
+const [history, setHistory] = useState([])
 ```
 
-A previous bug occurred where the success response caused the failure UI
-to access:
+It fetches the stored history from the backend:
 
-``` text
-analysis.analysis.category
+```jsx
+const fetchHistory = async () => {
+  try {
+    const response = await fetch('http://127.0.0.1:8000/history')
+    const data = await response.json()
+
+    setHistory(data)
+  } catch (err) {
+    console.error("Unable to fetch history:", err)
+  }
+}
 ```
 
-even though successful responses do not have `analysis`.
+The component loads history when the dashboard first opens:
 
-That was fixed by giving success its own conditional branch.
-
-Current failure UI has successfully displayed:
-
-``` text
-LATEST PIPELINE
-20260925.2
-Failed
-
-FAILURE CATEGORY
-AUTHENTICATION
-authentication failed
-
-EVIDENCE
-2026-09-25T10:12:12.8136806Z ERROR: Authentication failed while accessing the deployment service.
-
-ANALYZE AGAIN
+```jsx
+useEffect(() => {
+  fetchHistory()
+}, [])
 ```
 
-------------------------------------------------------------------------
+The empty dependency array means the effect runs when the component mounts, with the usual React Strict Mode development caveat that it may run more than once during development.
 
-## 15. Current frontend styling status
+The `analyzePipeline` function also calls `fetchHistory()` after successfully receiving and setting the latest analysis response:
 
-The frontend currently has a dark dashboard-style UI.
+```jsx
+setAnalysis(data)
+await fetchHistory()
+```
 
-Important classes include:
+This refreshes the history after an analysis request completes.
 
-``` text
+### History rendering
+
+The history section is rendered below the latest-analysis area:
+
+```jsx
+<section className='history-section'>
+  <h2>Analysis History</h2>
+
+  {history.length === 0 ? (
+    <p>No analysis history found.</p>
+  ) : (
+    history.map((item) => (
+      <div className='history-card' key={item.id}>
+        <h3>{item.run_name}</h3>
+        <p>Status: {item.status}</p>
+        <p>Category: {item.category}</p>
+        <p>Pattern: {item.matched_pattern}</p>
+        <p>Evidence: {item.evidence}</p>
+        <p>Analyzed at: {item.analyzed_at}</p>
+      </div>
+    ))
+  )}
+</section>
+```
+
+The history state is a JavaScript array. Each `item` represents an object corresponding to one database record returned by the `/history` endpoint.
+
+### Current frontend behavior
+
+The dashboard has:
+
+- A dark dashboard-style interface.
+- A latest pipeline analysis area.
+- Loading, error, success, and failure displays for the analysis area.
+- An **ANALYZE AGAIN** button.
+- An **Analysis History** section below the latest analysis.
+- Styled history cards showing pipeline name, status, category, matched pattern, evidence, and analysis timestamp.
+- History retrieved from the actual PostgreSQL database through FastAPI.
+
+### Current known UI limitation
+
+The latest-analysis area displays its loading state while a pipeline analysis is running. **The history section does not currently display its own loading state.**
+
+The history section can remain visible with its previous data while the latest analysis is loading. This is acceptable for now and has been deliberately postponed for a later UI improvement.
+
+The history refresh is requested after `setAnalysis(data)` in `analyzePipeline`. The loading indicator currently applies to the main analysis area, not the history section.
+
+Another known limitation: if the history request fails, the error is logged to the browser console. The UI does not yet have a separate visible history error state.
+
+---
+
+## 14. Frontend styling status
+
+File:
+
+```text
+frontend/src/App.css
+```
+
+The dashboard uses a dark theme with:
+
+- Dark page background
+- Dark cards
+- Muted text
+- Red failure indicators
+- Styled evidence sections
+- Rounded corners and borders
+- Responsive adjustments for smaller screens
+
+Existing classes include:
+
+```text
 .app
 .header
 .status
@@ -842,31 +1041,56 @@ Important classes include:
 .loading-card
 ```
 
-There is old unused starter CSS such as:
+The history feature added:
 
-``` text
-.analysis
-.analysis-grid
-.analysis-card
+```text
+.history-section
+.history-card
 ```
 
-This is not currently a problem because the JSX no longer renders those
-elements.
+The history cards now match the dashboard's dark styling and display the records in separate, centered cards.
 
-**Do not spend time polishing/removing this CSS during PostgreSQL work
-unless necessary.**
+A responsive media query adjusts the page padding and card padding on smaller screens.
 
-Success styling was intentionally deferred.
+Older CSS classes such as `.analysis`, `.analysis-grid`, and `.analysis-card` remain from earlier iterations. They are not currently causing a problem because the current JSX does not render those elements.
 
-------------------------------------------------------------------------
+Do not remove unused CSS or conduct unrelated styling refactors unless necessary.
+
+---
+
+## 15. Current PostgreSQL history data
+
+The `/history` endpoint was opened successfully in the browser at:
+
+```text
+http://127.0.0.1:8000/history
+```
+
+It returned JSON containing actual database records.
+
+Example records included:
+
+| ID | Run name | Status | Category |
+|---:|---|---|---|
+| 3 | `20260925.2` | Failed | Authentication |
+| 2 | `20260925.2` | Failed | Authentication |
+| 1 | `20260929.1` | Failed | Authentication |
+
+The first two records refer to repeated analyses of the same Azure DevOps run. Their different `analyzed_at` timestamps reflect separate analysis requests.
+
+This confirms that the history endpoint reads persisted database records rather than using hardcoded frontend examples.
+
+Duplicate handling is a future design decision.
+
+---
 
 ## 16. Azure DevOps test pipelines
 
-The user has tested multiple controlled pipeline outcomes.
+The user has tested controlled pipeline outcomes.
 
 ### Authentication failure
 
-``` yaml
+```yaml
 trigger:
 - main
 
@@ -883,30 +1107,30 @@ steps:
   displayName: 'Simulate authentication failure'
 ```
 
-The analyzer correctly classified it as:
+The analyzer classified this as:
 
-``` text
+```text
 Authentication
 ```
 
 ### Network failure
 
-``` yaml
+```yaml
 - script: |
     echo "ERROR: Connection timed out while connecting to the database."
     exit 1
   displayName: 'Simulate network failure'
 ```
 
-The analyzer correctly classified it as:
+The analyzer classified this as:
 
-``` text
+```text
 Network
 ```
 
 ### Successful pipeline
 
-``` yaml
+```yaml
 - script: |
     echo "Pipeline completed successfully."
   displayName: 'Simulate successful pipeline'
@@ -914,143 +1138,119 @@ Network
 
 The API returned:
 
-``` json
+```json
 {
   "status": "Succeeded",
   "message": "Pipeline completed successfully."
 }
 ```
 
-------------------------------------------------------------------------
+---
 
 ## 17. Performance issue to remember
 
-Failure analysis is currently relatively slow.
+Failed-pipeline analysis is relatively slow because the current integration can make approximately 24 sequential Azure DevOps requests:
 
-A failed pipeline can cause approximately 24 sequential Azure DevOps
-requests because:
+- One request to retrieve the latest run.
+- One request to retrieve log metadata.
+- Potentially one request for signed-content metadata for each log.
+- Potentially another request to download each log's content.
 
--   one request gets the latest run
--   one gets log metadata
--   each log can require a request for signed content metadata
--   then another request downloads the actual content
--   there were around 11 log entries
+There were approximately 11 log entries in the tested run.
 
-Success is much faster because the service stops after checking the
-latest run result.
+Successful runs are faster because the service stops after checking the run result.
 
-This is **not the current priority**.
+This is not the current priority.
 
-Later optimization possibilities:
+Potential later optimizations:
 
--   reduce unnecessary log requests
--   stop searching earlier
--   cache data
--   use appropriate concurrency
--   add timeouts
--   improve API usage
+- Reduce unnecessary log requests.
+- Stop searching earlier where possible.
+- Add request timeouts.
+- Improve API failure handling.
+- Consider appropriate concurrency.
+- Retrieve more structured run or stage information where useful.
 
-Do not optimize this before the database milestone unless the user
-explicitly wants to.
+Do not optimize this before the current milestone unless the user explicitly wants to.
 
-------------------------------------------------------------------------
+---
 
-## 18. PostgreSQL --- CURRENT MILESTONE
+## 18. PostgreSQL milestone — completed baseline
 
-### PostgreSQL Progress — 2026-09-30
+PostgreSQL 18 and pgAdmin 4 are installed and working.
 
-* PostgreSQL 18 installed and working.
-* pgAdmin 4 installed and working.
-* Created database: `pipeline_analyzer`
-* Using default `public` schema.
-* Created table: `pipeline_runs`
-* Table structure:
+Completed:
 
-  * `id` — INTEGER, auto-generated identity, PRIMARY KEY
-  * `run_id` — INTEGER, Azure DevOps pipeline run ID
-  * `run_name` — TEXT
-  * `status` — TEXT
-  * `category` — TEXT
-  * `matched_pattern` — TEXT, nullable
-  * `evidence` — TEXT, nullable
-  * `analyzed_at` — TIMESTAMP
-* Verified table structure using `information_schema.columns`.
-* Performed a manual test insert successfully.
-* Installed Python PostgreSQL driver: `psycopg[binary]`.
-* Created `app/database.py` with a reusable `get_connection()` function.
-* Verified that Python can connect successfully to the PostgreSQL database.
-* Updated `app/service.py` to persist pipeline analysis results into `pipeline_runs`.
-* The application now:
+- Created database `pipeline_analyzer`.
+- Used the default `public` schema.
+- Created the `pipeline_runs` table.
+- Verified the table structure using `information_schema.columns`.
+- Performed a manual test insert.
+- Installed `psycopg[binary]`.
+- Implemented `get_connection()` in `app/database.py`.
+- Verified Python-to-PostgreSQL connectivity.
+- Updated `app/service.py` to persist failed-run analysis results.
+- Committed the database transaction and closed the cursor and connection after insertion.
+- Verified the complete Azure DevOps → analyzer → PostgreSQL flow through `/analyze`.
+- Verified that application-generated records appear in PostgreSQL.
+- Updated `requirements.txt` to include the PostgreSQL dependency.
 
-  1. Retrieves the latest Azure DevOps pipeline run.
-  2. Retrieves its logs.
-  3. Finds the failure log.
-  4. Runs the Python analyzer.
-  5. Inserts the analysis result into PostgreSQL.
-  6. Commits the transaction.
-  7. Closes the cursor and database connection.
-* Verified the complete Azure DevOps → analyzer → PostgreSQL flow through the `/analyze` endpoint.
-* Verified that Python-created records are persisted in PostgreSQL.
-* Example successful application-generated records currently have `id = 2` and `id = 3`.
-* Important design decision: currently storing the analyzed result rather than the complete raw Azure DevOps pipeline logs.
-* Current behavior inserts a new history record each time `/analyze` is executed. Deduplication/history behavior can be designed later.
-* `requirements.txt` updated to include the PostgreSQL dependency.
-* Automated analyzer tests: **7 passed**.
-* Next major step: build the PostgreSQL history retrieval/API layer and connect it to the React dashboard.
+### Important database behavior
 
-### Current exact stopping point
+The current application stores the analyzed result, not the complete raw Azure DevOps logs.
 
-**Date:** 2026-09-30
+A new history record is inserted each time a failed run is successfully analyzed.
 
-The project currently has a working end-to-end backend flow:
+Successful runs are not currently inserted into the history table.
 
-**Azure DevOps → FastAPI → Python analyzer → PostgreSQL**
+Both behaviors can be refined later.
 
-Current functionality:
+---
 
-* FastAPI backend successfully communicates with Azure DevOps.
-* Azure DevOps pipeline runs and logs are retrieved successfully.
-* The Python rule-based analyzer identifies failure categories and matching evidence.
-* PostgreSQL 18 is connected to the Python backend using `psycopg[binary]`.
-* `app/database.py` provides a reusable `get_connection()` function.
-* `app/service.py` stores analyzed failed pipeline results in the `pipeline_runs` table.
-* Database transactions are committed and the cursor/database connection are closed after insertion.
-* React frontend successfully calls `/analyze` and displays the analysis result.
-* PostgreSQL persistence was tested successfully:
+## 19. PostgreSQL history retrieval — completed
 
-  * Manual test row: `id = 1`
-  * Application-generated rows: `id = 2` and `id = 3`
-* `requirements.txt` now includes the PostgreSQL dependency.
-* Automated analyzer tests currently pass: **7/7**.
+The original plan was to build a history retrieval endpoint and connect it to React. That work has now been implemented and tested manually.
 
-Current known behavior:
+Completed:
 
-* Each `/analyze` request currently creates a new database history record for the same pipeline run.
-* Successful pipeline runs currently return before the database insertion logic, so only failed runs are being persisted.
-* These behaviors are intentional for the current milestone and can be refined later.
+- Added `get_pipeline_history()` to `app/database.py`.
+- Selected all eight table columns from `pipeline_runs`.
+- Sorted records by `analyzed_at DESC`.
+- Converted database rows to dictionaries using column names from the cursor description.
+- Added the `GET /history` endpoint to `app/main.py`.
+- Opened `/history` in the browser and confirmed it returned actual stored JSON records.
+- Added React state to store the returned history.
+- Added `fetchHistory()` to retrieve history from FastAPI.
+- Used `useEffect()` to load history when the dashboard opens.
+- Rendered each record using `history.map()`.
+- Used `item.id` as the React key.
+- Added history cards to the dashboard.
+- Styled the history cards in `App.css`.
+- Added a history refresh after the latest analysis response is received.
+- Confirmed the history displays actual PostgreSQL records in the browser.
 
-### Next planned work
+### Latest test result
 
-1. Design/review the PostgreSQL history retrieval flow.
-2. Add a FastAPI endpoint to retrieve stored pipeline analyses.
-3. Connect the React dashboard to the stored history.
-4. Improve the dashboard using real historical analysis data.
-5. Later consider deduplication, successful-run persistence, and analyzer improvements.
+The most recent test run completed successfully:
 
-------------------------------------------------------------------------
+```text
+7 passed in 0.19s
+```
 
-## 19. PostgreSQL learning plan
+The history feature has not yet been committed or pushed to GitHub as of this handoff.
 
-The user has never worked with PostgreSQL before.
+---
 
-The database is being taught from zero, incrementally.
+## 20. PostgreSQL learning plan
 
-### Phase 1 --- PostgreSQL basics — COMPLETED
+The user is learning PostgreSQL from the beginning. Continue explaining database concepts incrementally and practically.
 
-- Created `pipeline_analyzer`
-- Understood database/schema/table concepts
-- Used pgAdmin Query Tool
-- Learned basic SQL relevant to the project:
+### Phase 1 — PostgreSQL basics: COMPLETED
+
+- Created `pipeline_analyzer`.
+- Learned database, schema, and table concepts.
+- Used pgAdmin Query Tool.
+- Learned basic SQL:
   - `CREATE TABLE`
   - `INSERT`
   - `SELECT`
@@ -1058,13 +1258,9 @@ The database is being taught from zero, incrementally.
   - `ORDER BY`
 - Learned primary keys, identity columns, NULL values, constraints, and data types.
 
-### Phase 2 --- Design our project table — COMPLETED
+### Phase 2 — Project table design: COMPLETED
 
-Created:
-
-`pipeline_runs`
-
-Fields:
+Created `pipeline_runs` with:
 
 - `id`
 - `run_id`
@@ -1075,57 +1271,42 @@ Fields:
 - `evidence`
 - `analyzed_at`
 
-### Phase 3 --- Python/FastAPI connection — COMPLETED
+### Phase 3 — Python/FastAPI database connection: COMPLETED
 
-Connected:
+Connected FastAPI/Python to PostgreSQL and stored analysis results.
 
-FastAPI
-↓
-PostgreSQL
+### Phase 4 — Retrieve history through FastAPI: COMPLETED
 
-The application successfully stores analyzed failed pipeline results.
+Implemented `get_pipeline_history()` and `GET /history`.
 
-### Phase 4 --- Retrieve history — NEXT
+### Phase 5 — React history display: IMPLEMENTED
 
-Instead of only showing the latest analysis:
+Connected React to the history endpoint and rendered styled history cards.
 
-Azure DevOps
-↓
-Analyzer
-↓
-PostgreSQL
-↓
-History
+The current history display works. Its own loading and visible error states remain backlog items.
 
-### Phase 5 --- React history
+### Phase 6 — Later intelligence improvements
 
-Eventually show stored analyses in the dashboard.
+The rule-based analyzer is a baseline. Potential future improvements:
 
-### Phase 6 --- Later intelligence improvements
+- Better pattern matching.
+- Multiple pieces of evidence.
+- Confidence or priority logic.
+- Recurring failure detection.
+- Historical context.
+- A more intelligent classification layer.
 
-The current rule-based analyzer is a baseline.
+Do not rush into AI/ML before the current application is reliable and understood.
 
-Later the project can become more intelligent through improvements such as:
+---
 
-- better pattern matching
-- multiple pieces of evidence
-- confidence/priority logic
-- recurring failure detection
-- historical context
-- smarter classification
+## 21. Planned enterprise-like pipeline
 
-Do not rush into AI/ML.
+For the official demonstration, the current small test pipeline should eventually be supplemented or replaced by a more realistic pipeline.
 
-------------------------------------------------------------------------
+Conceptual structure:
 
-## 20. Planned enterprise-like pipeline
-
-For the official demonstration, the current tiny test pipeline should
-eventually be replaced or supplemented by a more realistic pipeline.
-
-Planned conceptual structure:
-
-``` text
+```text
 Build
  ├── Checkout
  ├── Install dependencies
@@ -1142,9 +1323,9 @@ Deploy
  └── Deploy
 ```
 
-Possible deliberately generated failure categories:
+Potential failure categories:
 
-``` text
+```text
 Build
 Dependency
 Authentication
@@ -1154,66 +1335,71 @@ Docker
 Deployment
 ```
 
-The goal is realistic-looking Azure DevOps logs and multiple failure
-scenarios without introducing unnecessary complexity.
+The aim is to demonstrate realistic Azure DevOps logs and multiple failure scenarios without introducing unnecessary complexity.
 
-------------------------------------------------------------------------
+---
 
-## 21. Important backlog / future improvements
+## 22. Backlog — future improvements
 
-These are intentionally postponed.
+These items are intentionally postponed so the current development work stays focused.
 
 ### Analyzer
 
--   Reduce false positives further.
--   Support more failure patterns.
--   Improve classification logic.
--   Eventually add more intelligent analysis.
+- Reduce false positives further.
+- Support additional failure patterns.
+- Improve classification logic.
+- Consider multiple evidence lines.
+- Explore a smarter analysis layer after the baseline is reliable.
 
 ### Azure DevOps integration
 
--   Reduce failure-analysis API calls.
--   Improve performance.
--   Add request timeouts.
--   Handle API failures more gracefully.
--   Potentially retrieve more structured run/stage information.
+- Reduce unnecessary API requests.
+- Improve analysis speed.
+- Add request timeouts.
+- Handle API failures more gracefully.
+- Consider stage/job-level information.
 
 ### Database
 
-- Historical analyses.
-- Query/filter history.
-- Recurring failure tracking.
-- Deduplication of repeated analysis records.
+- Decide how repeated analyses of the same pipeline run should be handled.
+- Consider deduplication or distinguishing pipeline runs from analysis attempts.
 - Decide whether successful pipeline runs should also be persisted.
+- Add history filters, such as category, status, or date.
+- Consider pagination if the history grows large.
+- Ensure connections and cursors close even when queries fail.
+- Add tests for service and database behavior.
 
-### React
+### React frontend
 
--   Better success UI.
--   Analysis history.
--   Failure-category presentation.
--   More polished dashboard.
--   Better loading indication.
--   Possibly pipeline/stage visualization.
+- Add a separate loading indicator for the history section.
+- Add a visible error state if history cannot be retrieved.
+- Improve the success UI.
+- Improve failure-category presentation.
+- Consider filters and search for historical records.
+- Continue dashboard polish only when useful.
+- Avoid unnecessary CSS cleanup.
 
 ### Pipeline
 
--   Build realistic multi-stage pipeline.
--   Add realistic failure scenarios.
--   Capture richer logs.
+- Build a realistic multi-stage Azure DevOps pipeline.
+- Add controlled failure scenarios.
+- Capture richer logs.
+- Demonstrate more categories than Authentication and Network.
 
 ### Project quality
 
--   Add tests around service/database behavior.
--   Improve error handling.
--   Improve configuration management.
--   Keep secrets out of Git.
--   Add documentation only where it supports the implementation.
+- Improve error handling.
+- Improve configuration management.
+- Keep secrets out of Git.
+- Add targeted automated tests.
+- Add documentation where it supports implementation and academic demonstration.
+- Prepare a full code walkthrough and viva explanation near the demo stage.
 
-------------------------------------------------------------------------
+---
 
-## 22. Current project status summary
+## 23. Current project checklist
 
-``` text
+```text
 [✓] Python environment
 [✓] Git
 [✓] GitHub repository
@@ -1230,69 +1416,124 @@ These are intentionally postponed.
 [✓] FastAPI backend
 [✓] CORS
 [✓] React frontend
-[✓] Loading state
-[✓] Error state
-[✓] Success state
-[✓] Failure state
+[✓] Latest-analysis loading state
+[✓] Latest-analysis error state
+[✓] Latest-analysis success state
+[✓] Latest-analysis failure state
 [✓] Authentication failure tested
 [✓] Network failure tested
 [✓] Successful pipeline tested
-[✓] GitHub push
+[✓] GitHub push for previous milestones
 [✓] PostgreSQL installed
 [✓] pgAdmin working
 [✓] Create project database
-[✓] Create database table(s)
-[✓] Learn/connect SQL
-[✓] Connect FastAPI to PostgreSQL
-[✓] Store analyses
-[ ] Retrieve history
-[ ] React history UI
-[ ] Enterprise-like pipeline
+[✓] Create pipeline_runs table
+[✓] Connect Python to PostgreSQL
+[✓] Persist failed-run analyses
+[✓] Retrieve history from PostgreSQL
+[✓] FastAPI GET /history endpoint
+[✓] React history retrieval
+[✓] React history cards
+[✓] History card styling
+[✓] Refresh history after analysis response
+[✓] Seven existing automated tests pass
+[ ] Commit history feature
+[ ] Push history feature to GitHub
+[ ] Add history-specific loading/error UI
+[ ] Decide duplicate-history behavior
+[ ] Decide successful-run persistence
+[ ] Add database/service tests
+[ ] Build enterprise-like pipeline
 [ ] Improve analyzer intelligence
-[ ] Final performance/polish
+[ ] Final performance and UI polish
 ```
 
-------------------------------------------------------------------------
+---
 
-## 23. How to continue this project in a new ChatGPT conversation
+## 24. Exact current checkpoint
 
-If the original project chat becomes unavailable, upload or paste this
-file and say:
+**Date:** 2026-10-20
 
-> "This is the current PROJECT_STATUS.md for my Azure DevOps Pipeline
-> Failure Analyzer. Continue from the exact current checkpoint. I am
-> learning Python and PostgreSQL, so explain things incrementally. Do
-> not compare Python to Java/C++. Don't restart completed work."
+The project has progressed beyond the original PostgreSQL persistence milestone.
 
-The immediate next checkpoint is:
+### Working end-to-end functionality
 
-PostgreSQL persistence working
-    ↓
-Build history retrieval/API endpoint
-    ↓
-Connect PostgreSQL history to React
-    ↓
-Display historical analyses in the dashboard
+- FastAPI communicates with Azure DevOps.
+- The latest pipeline run is retrieved.
+- Failed pipeline logs are retrieved and analyzed.
+- The Python rule-based analyzer identifies the likely failure category and matching evidence.
+- Failed-run analyses are stored in PostgreSQL.
+- `GET /history` retrieves saved records from PostgreSQL.
+- React retrieves the history and displays it in styled cards.
+- The dashboard continues to display the latest analysis separately from history.
+- History is requested again after the analysis response is received.
+- The latest automated test run reports **7 passed**.
 
-------------------------------------------------------------------------
+### Current local changes
 
-## 24. User preferences for this project
+The following files are modified and awaiting commit:
 
--   Warm, buddy-like tone is good.
--   Be direct when something is unnecessary.
--   Avoid corporate jargon.
--   Avoid exaggerated praise.
--   Explain technical concepts in simple language.
--   User is comfortable being told when something is a bad idea.
--   User wants to understand what each piece of code does.
--   User often wants to type code manually instead of blindly copying
-    it.
--   Re-explain concepts when needed; forgetting details between sessions
-    is normal.
--   **Python explanations only. No Java/C++ comparisons.**
--   PostgreSQL is completely new to the user, so start from
-    fundamentals.
--   Avoid dumping a huge implementation all at once.
--   Keep the current task focused.
--   If a polish/refactor idea is not necessary for the current
-    milestone, put it on the backlog and continue.
+```text
+app/database.py
+app/main.py
+frontend/src/App.jsx
+frontend/src/App.css
+```
+
+The current branch is `main`, and before these local modifications the branch was up to date with `origin/main`.
+
+The history feature has not yet been committed or pushed.
+
+### Immediate next steps
+
+1. Confirm the final code changes and run `pytest`.
+2. Review `git diff` and `git status`.
+3. Commit the four intended files.
+4. Push to GitHub and verify the working tree is clean.
+5. Continue with the next useful feature rather than spending too long polishing the current one.
+
+The separate history loading indicator is deliberately postponed.
+
+---
+
+## 25. How to continue in a new ChatGPT conversation
+
+If the original project chat becomes unavailable, provide this file and say:
+
+> This is the current PROJECT_STATUS.md for my Azure DevOps Pipeline Failure Analyzer. Continue from the exact current checkpoint. I am learning Python, PostgreSQL, and React, so explain things incrementally. Do not compare Python to Java/C++. Do not restart completed work. Keep improvements that are not necessary for the current milestone in the backlog.
+
+The immediate checkpoint is:
+
+```text
+Azure DevOps integration
+        ↓
+Rule-based failure analysis
+        ↓
+PostgreSQL persistence
+        ↓
+FastAPI history endpoint
+        ↓
+React history cards
+        ↓
+Commit and push the current changes
+```
+
+---
+
+## 26. User preferences for this project
+
+- Warm, informal, buddy-like tone.
+- Be direct when something is unnecessary.
+- Avoid corporate jargon and exaggerated praise.
+- Explain technical concepts in simple language.
+- The user wants to understand each piece of code.
+- The user often prefers typing code manually rather than blindly copying it.
+- Re-explain concepts when needed; forgetting details between sessions is normal.
+- **Python explanations only. Do not compare Python to Java/C++.**
+- PostgreSQL and parts of React are new to the user, so teach from the relevant fundamentals.
+- Avoid dumping huge implementations during ordinary coding steps.
+- When the user explicitly asks for a complete replacement document, provide the entire updated file rather than asking them to make scattered edits.
+- Keep the current task focused.
+- If a polish or refactor is not necessary, add it to the backlog and continue with the project.
+- Work flexibly around shifts and available time rather than enforcing a fixed schedule.
+- At the demo/viva stage, help the user understand the complete project and prepare to explain the code, design choices, limitations, and alternatives.

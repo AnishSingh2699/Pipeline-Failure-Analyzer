@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 
 from app.service import analyze_latest_run
+from app.database import get_pipeline_history
 
 
 app = FastAPI()
@@ -23,3 +24,7 @@ def root():
 @app.get("/analyze")
 def analyze():
     return analyze_latest_run()
+
+@app.get("/history")
+def history():
+    return get_pipeline_history()
