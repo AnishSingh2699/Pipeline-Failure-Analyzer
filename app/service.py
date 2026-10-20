@@ -2,6 +2,8 @@ from app.azure_devops import (
     get_latest_run,
     get_run_logs,
     find_failure_log,
+    get_run_timeline,
+    get_failed_task_content,
 )
 
 from app.analyzer import analyze_log
@@ -17,9 +19,9 @@ def analyze_latest_run():
             "message": "Pipeline completed successfully.",
         }
 
+    timeline = get_run_timeline(run["id"])
     logs = get_run_logs(run["id"])
-
-    failure_log = find_failure_log(logs)
+    failure_log = get_failed_task_content(timeline, logs)
 
     if failure_log is None:
         return {
@@ -28,7 +30,6 @@ def analyze_latest_run():
         }
 
     analysis = analyze_log(failure_log)
-
     connection = get_connection()
     cursor = connection.cursor()
 
@@ -67,6 +68,7 @@ def analyze_latest_run():
     cursor.close()
     connection.close()
 
+    
     return {
         "status": "Failed",
         "run_id": run["id"],

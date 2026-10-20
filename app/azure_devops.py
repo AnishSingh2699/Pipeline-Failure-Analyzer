@@ -41,6 +41,29 @@ def get_run_logs(run_id):
 
     return response.json()["logs"]
 
+
+
+def get_run_timeline(build_id):
+    url = (
+        f"https://dev.azure.com/{ORGANIZATION}/{PROJECT}"
+        f"/_apis/build/builds/{build_id}/timeline"
+        f"?api-version=7.1"
+    )
+
+    response = requests.get(url, headers=headers)
+    response.raise_for_status()
+
+    return response.json()
+
+
+def get_failed_task_log(timeline):
+    for record in timeline["records"]:
+        if record["type"] == "Task" and record["result"] == "failed":
+            return record["log"]["id"]
+
+    return None
+
+
 def get_log_content(log):
     log_url = log["url"] + "?$expand=signedContent&api-version=7.1"
 
@@ -57,6 +80,20 @@ def get_log_content(log):
     content_response.raise_for_status()
 
     return content_response.text
+
+
+def get_failed_task_content(timeline, logs):
+    failed_log_id = get_failed_task_log(timeline)
+
+    if failed_log_id is None:
+        return None
+
+    for log in logs:
+        if log["id"] == failed_log_id:
+            return get_log_content(log)
+
+    return None
+
 
 def find_failure_log(logs):
     for log in logs:
