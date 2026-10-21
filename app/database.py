@@ -34,7 +34,7 @@ def get_pipeline_history():
             evidence,
             analyzed_at
         FROM pipeline_runs
-        ORDER BY analyzed_at DESC
+        ORDER BY analyzed_at DESC, id DESC
         """
     )
 

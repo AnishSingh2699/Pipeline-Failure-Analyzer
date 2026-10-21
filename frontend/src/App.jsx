@@ -6,14 +6,19 @@ function App() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
   const [history, setHistory] = useState([])
+  const [historyLoading, setHistoryLoading] = useState(true)
 
 const analyzePipeline = async () => {
   setLoading(true)
   setError(null)
-
+  setHistoryLoading(true)
 
   try {
     const response = await fetch('http://127.0.0.1:8000/analyze')
+
+    if (!response.ok) {
+    throw new Error(`Analysis request failed with status ${response.status}`)
+    }
 
     const data = await response.json()
 
@@ -27,13 +32,21 @@ const analyzePipeline = async () => {
 }
 
 const fetchHistory = async() => {
+  setHistoryLoading(true)
+
   try {
     const response = await fetch('http://127.0.0.1:8000/history')
-    const data = await response.json()
 
+    if (!response.ok) {
+      throw new Error('Unable to fetch analysis history.')
+    }
+
+    const data = await response.json()
     setHistory(data)
   } catch (err) {
     console.error("Unable to fetch history:", err)
+  } finally {
+    setHistoryLoading(false)
   }
 }
 
@@ -66,6 +79,9 @@ useEffect(() => {
     <p className='label'>ERROR</p>
     <h2>Unable to analyze pipeline</h2>
     <p>{error}</p>
+    <button onClick={analyzePipeline} disabled={loading}>
+      RETRY
+    </button>
   </section>
 ) : analysis?.status === 'Succeeded' ? (
   <section className='success-card'>
@@ -115,11 +131,12 @@ useEffect(() => {
   
   <section className='history-section'>
     <h2>Analysis History</h2>
-
-    {history.length === 0 ? (
+    {historyLoading ? (
+    <p>Loading analysis history...</p>
+    ) : history.length === 0 ? (
       <p>No analysis history found.</p>
     ) : (
-      history.map((item) => (
+      history.slice(0, 5).map((item) => (
         <div className='history-card' key={item.id}>
           <h3>{item.run_name}</h3>
           <p>Status: {item.status}</p>

@@ -1,7 +1,6 @@
 from app.azure_devops import (
     get_latest_run,
     get_run_logs,
-    find_failure_log,
     get_run_timeline,
     get_failed_task_content,
 )
@@ -30,45 +29,57 @@ def analyze_latest_run():
         }
 
     analysis = analyze_log(failure_log)
-    connection = get_connection()
-    cursor = connection.cursor()
-
-    cursor.execute(
-    """
-    INSERT INTO pipeline_runs (
-        run_id,
-        run_name,
-        status,
-        category,
-        matched_pattern,
-        evidence,
-        analyzed_at
-    )
-    VALUES (
-        %s,
-        %s,
-        %s,
-        %s,
-        %s,
-        %s,
-        CURRENT_TIMESTAMP
-    )
-    """,
-    (
-        run["id"],
-        run["name"],
-        "Failed",
-        analysis["category"],
-        analysis["matched_pattern"],
-        analysis["evidence"],
-    )
-)
-
-    connection.commit()
-    cursor.close()
-    connection.close()
-
     
+    
+    connection = get_connection()
+    cursor = None
+
+    try:
+        cursor = connection.cursor()
+
+        cursor.execute(
+            """
+            INSERT INTO pipeline_runs (
+                run_id,
+                run_name,
+                status,
+                category,
+                matched_pattern,
+                evidence,
+                analyzed_at
+            )
+            VALUES (
+                %s,
+                %s,
+                %s,
+                %s,
+                %s,
+                %s,
+                CURRENT_TIMESTAMP
+            )
+            """,
+            (
+                run["id"],
+                run["name"],
+                "Failed",
+                analysis["category"],
+                analysis["matched_pattern"],
+                analysis["evidence"],
+            )
+        )
+
+        connection.commit()
+
+    except Exception:
+        connection.rollback()
+        raise
+
+    finally:
+        if cursor is not None:
+            cursor.close()
+
+        connection.close()
+
     return {
         "status": "Failed",
         "run_id": run["id"],
