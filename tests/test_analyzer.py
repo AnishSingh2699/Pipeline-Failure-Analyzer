@@ -65,3 +65,30 @@ def test_http_status_code_without_context_is_not_failure():
     result = analyze_log(log)
 
     assert result["category"] == "Unknown"
+
+
+def test_missing_python_module():
+    log = "ModuleNotFoundError: No module named 'requests'"
+
+    result = analyze_log(log)
+
+    assert result["category"] == "Dependency"
+    assert result["matched_pattern"] == "no module named"
+    assert result["evidence"] == log
+
+def test_no_matching_package_version():
+    log = "ERROR: Could not find a version that satisfies the requirement example-package==99.99"
+
+    result = analyze_log(log)
+
+    assert result["category"] == "Dependency"
+    assert result["matched_pattern"] == "could not find a version that satisfies the requirement"
+
+def test_compilation_failure():
+    log = "ERROR: Compilation failed"
+
+    result = analyze_log(log)
+
+    assert result["category"] == "Build"
+    assert result["matched_pattern"] == "compilation failed"
+    assert result["evidence"] == log

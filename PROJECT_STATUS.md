@@ -2,7 +2,7 @@
 
 ## Azure DevOps Pipeline Failure Analyzer — Project Status
 
-**Last updated:** 2026-10-21  
+**Last updated:** 2026-10-22  
 **Owner:** Anish Singh  
 **Project path:** `D:\Pipeline-Failure-Analyzer`  
 **GitHub:**  
@@ -12,7 +12,7 @@
 
 ## 1. Purpose of this file
 
-This document records the project's current architecture, development progress, environment, implementation details, known limitations, and future backlog.
+This document records the project's current architecture, development progress, environment, implementation details, known limitations, testing status, and future backlog.
 
 When continuing project work:
 
@@ -28,6 +28,8 @@ When continuing project work:
 - Work flexibly around the user's shifts and available time. Do not impose a rigid daily schedule.
 - When the project reaches the demo/viva stage, provide a comprehensive walkthrough of the code so the user can explain the implementation confidently.
 - When updating this document, preserve existing project knowledge and historical context. Do not replace the full document with a shortened summary.
+- When the user asks for a complete replacement of this document, provide the entire updated text rather than scattered edits.
+- Stop or reduce the scope of a session when the user is tired. The priority is understanding and steady progress, not completing an arbitrary number of tasks in one sitting.
 
 ---
 
@@ -45,7 +47,7 @@ Original motivation:
 
 This is a genuine software development project, not a documentation-only project.
 
-The intended technology stack is:
+The technology stack is:
 
 - Azure DevOps REST API
 - Python
@@ -53,7 +55,7 @@ The intended technology stack is:
 - Rule-based failure analysis as the baseline
 - React + Vite
 - PostgreSQL
-- A more intelligent analysis layer at a later stage
+- A more intelligent analysis layer to be considered after the baseline is properly evaluated
 
 The project should be sufficiently realistic for an academic demonstration while remaining understandable enough for the user to explain and defend every component in a viva.
 
@@ -75,6 +77,19 @@ The mid-semester evaluation occurs at approximately eight weeks and the final ev
 Supervisor interaction, presentations, viva, technical content, report quality, and the ability to discuss alternatives, benefits, and limitations are relevant.
 
 An administrative inconsistency existed in the supplied instructions regarding the number of examiners. This did not affect the technical roadmap.
+
+### Academic timeline
+
+As of October 22, 2026:
+
+- The project abstract has been submitted through the academic portal.
+- The current development phase focuses on improving the analyzer and evaluating it against representative pipeline log examples.
+- The planned document submission period is **December 2–11, 2026**.
+- The exact evaluation and viva dates have not been confirmed.
+
+The application already has a working end-to-end baseline. The remaining work should focus on reliability, testing, measurable analyzer performance, realistic examples, documentation, and demo/viva preparation rather than rebuilding completed features.
+
+The project can be developed in manageable sessions alongside the user's regular work schedule.
 
 ---
 
@@ -107,11 +122,13 @@ The project has a working path from Azure DevOps to PostgreSQL and back to the R
                    React Dashboard
 ```
 
-The `/analyze` endpoint retrieves and analyzes the latest pipeline run. Failed-run analysis results are stored in PostgreSQL.
+The `/analyze` endpoint retrieves and analyzes the latest pipeline run. Failed-run analysis results are stored in PostgreSQL when a suitable failure log is found.
 
 The `/history` endpoint retrieves previously stored analysis records from PostgreSQL and returns them to React.
 
 The React dashboard displays the latest analysis separately from historical records. The history section currently displays the five newest records.
+
+The analyzer currently uses keyword-based rules. It is a baseline implementation, not a trained machine-learning model.
 
 ---
 
@@ -213,6 +230,12 @@ The backend normally runs at:
 http://127.0.0.1:8000
 ```
 
+Run the automated tests from the project root:
+
+```powershell
+pytest
+```
+
 ---
 
 ## 5. Git and GitHub status
@@ -250,52 +273,63 @@ ee0746a Added FastAPI backend and React frontend
 24d3220 Replace Vite demo with project UI skeleton
 0d437a6 Build React dashboard UI
 0dc0d1c Add frontend pipeline states
-```
-
-More recent commits:
-
-```text
 a8f90de Optimize pipeline failure log retrieval
 1011807 Improve history handling and database cleanup
-e4d85d5 Update project status
 ```
 
-### Latest code commit
+The status-document history includes:
 
-The latest code commit is:
+```text
+e4d85d5 Update project status
+194deae Update project status 2
+```
+
+`e4d85d5` was an accidentally shortened status-document update. The comprehensive status document was subsequently restored and the status-document updates continued in later commits.
+
+### Latest confirmed commits
+
+Latest code milestone:
 
 ```text
 1011807 Improve history handling and database cleanup
 ```
 
-The commit includes the recent improvements to database history ordering, backend transaction cleanup, and frontend history/error handling.
+Latest status-document milestone:
 
-### Status-document recovery
+```text
+194deae Update project status 2
+```
 
-The status document was accidentally shortened and committed as `e4d85d5`. The original, more comprehensive version was subsequently restored locally from commit `1011807`.
+The code commit and the status-document commit are separate milestones.
 
-**Important:** The restored document is the version to preserve. The current local copy has not yet been committed as the corrected replacement.
+### Current uncommitted analyzer work
 
-The remote branch was successfully pushed to `e4d85d5` before the restoration. The working tree should therefore be checked before any further commit or push.
+After the latest committed code milestone, the analyzer and its tests were expanded.
 
-Check the current state:
+Changes made during the latest development session include:
+
+- Added the dependency-detection pattern `no module named`.
+- Added the dependency-detection pattern `could not find a version that satisfies the requirement`.
+- Added tests for a missing Python module, an unavailable package version, and a compilation failure.
+- Confirmed that the expanded test suite passes.
+
+These latest analyzer and test changes have **not yet been confirmed as committed**. The exact current Git working-tree state must be checked before staging or committing anything.
+
+Start the next Git check with:
 
 ```powershell
 git status
-git log -3 --oneline
 ```
 
-After updating this document, review its diff to confirm that the original content is preserved.
+Then inspect the changes:
 
-### Test status
-
-The most recent automated test run completed successfully:
-
-```text
-7 passed in 0.30s
+```powershell
+git diff
 ```
 
-The test suite currently contains seven analyzer tests. These tests do not yet provide comprehensive coverage of the database and service layer.
+If the changes are still uncommitted, review the diff to ensure it contains only the intended modifications to `app/analyzer.py` and `tests/test_analyzer.py`, along with any other deliberately changed files.
+
+After confirming the working tree and test results, stage the intended files explicitly. Do not assume that all changes are ready to commit or blindly stage unrelated files.
 
 ### Git safety
 
@@ -312,9 +346,9 @@ frontend/node_modules/
 frontend/dist/
 ```
 
-Explicitly stage intended files rather than blindly staging everything when unrelated changes or sensitive files may be present.
-
 The Azure DevOps PAT and PostgreSQL password must never be committed.
+
+The project should continue using normal incremental commits. Do not reset or roll back working features merely to make the project appear less complete for an academic evaluation.
 
 ---
 
@@ -418,7 +452,9 @@ File:
 app/analyzer.py
 ```
 
-Current baseline implementation:
+The analyzer uses a dictionary of failure categories and keywords. It checks the log line by line and returns the first match.
+
+The current baseline includes these categories and patterns:
 
 ```python
 def analyze_log(log: str) -> dict:
@@ -433,6 +469,8 @@ def analyze_log(log: str) -> dict:
             "module not found",
             "no matching distribution",
             "package not found",
+            "no module named",
+            "could not find a version that satisfies the requirement",
         ],
         "Authentication": [
             "authentication failed",
@@ -471,18 +509,47 @@ def analyze_log(log: str) -> dict:
     }
 ```
 
-This is intentionally a rule-based baseline.
+**Important:** The code block above documents the current intended baseline pattern set. Before making further edits, inspect the actual `app/analyzer.py` file and preserve any existing changes.
 
-Behavior:
+This is intentionally a rule-based baseline, not an AI/ML model.
 
-1. Split the log into lines.
-2. Check each line.
-3. Convert the current line to lowercase.
-4. Compare it with the configured failure keywords.
-5. Return the first matching category, keyword, and original evidence line.
-6. Return `Unknown` if nothing matches.
+### How it works
 
-Broad patterns such as `npm install` and `pip install` were deliberately removed because they can cause false positives.
+1. `splitlines()` separates the log into individual lines.
+2. The analyzer checks each line.
+3. `.lower()` converts the current line to lowercase, allowing the rules to match different capitalization.
+4. The nested loops compare the line with the configured keywords.
+5. When a keyword matches, the function returns the category, matched keyword, and original evidence line.
+6. If no keyword matches, it returns the `Unknown` category and `None` for the matched pattern.
+
+The original evidence line is retained so the user can see why the analyzer classified a failure.
+
+### Matching behavior and limitations
+
+The analyzer returns the **first matching rule in the first matching log line**, not necessarily the most important failure in the entire log.
+
+This means:
+
+- Earlier log lines can take priority over later ones.
+- The order of categories and keywords can affect which matching pattern is returned for the same line.
+- A keyword appearing in a message does not always mean the message represents a real failure.
+- The analyzer does not currently combine multiple evidence lines.
+- The analyzer does not currently calculate a confidence score.
+
+Broad patterns such as `npm install` and `pip install` were deliberately removed because they can cause false positives when those commands appear in ordinary informational messages.
+
+### Current dependency coverage
+
+Recent changes expanded dependency detection with:
+
+- `no module named`
+- `could not find a version that satisfies the requirement`
+
+These cover common Python dependency failures, including a missing imported module and a package version that cannot be resolved.
+
+The analyzer should continue to be improved using representative logs and tests rather than adding keywords indiscriminately.
+
+### Python concepts already explained
 
 The user understands the following Python concepts:
 
@@ -511,7 +578,7 @@ The module provides functions to retrieve pipeline runs, log metadata, log conte
 
 Authentication is established using the `AZDO_PAT` environment variable.
 
-The earlier log-retrieval approach included functions such as:
+Relevant functions include:
 
 ```python
 def get_latest_run():
@@ -565,6 +632,7 @@ This is more efficient than downloading every log and scanning them sequentially
 - `get_run_logs()` works and previously returned 11 log metadata objects.
 - Log retrieval was tested against controlled pipeline failures.
 - Authentication and network failure examples were classified successfully.
+- The timeline-based retrieval path was tested against the controlled authentication failure.
 
 The current integration still needs stronger handling for missing timeline fields, multiple failed tasks, HTTP timeouts, and API errors.
 
@@ -623,7 +691,7 @@ Is the pipeline result failed?
 
 ### Database transaction handling
 
-The insertion in `app/service.py` now uses a `try`/`except`/`finally` structure.
+The insertion in `app/service.py` uses a `try`/`except`/`finally` structure.
 
 The current pattern is:
 
@@ -660,11 +728,9 @@ What this improves:
 
 This improves resource cleanup and transaction safety over the earlier implementation, which closed resources only along the successful execution path.
 
-The current implementation was manually tested after restoring the return dictionary, and the frontend displayed the analysis correctly while the history updated.
-
 ### Current behavior
 
-- Successful runs return a success response without downloading logs or inserting a history row.
+- Successful runs return a success response without analyzing a failure log or inserting a history row.
 - Failed runs retrieve the timeline and logs.
 - The service identifies the failed task's content.
 - If no suitable failure log is found, the service returns a message.
@@ -673,7 +739,7 @@ The current implementation was manually tested after restoring the return dictio
 - The cursor and connection are closed in the cleanup block.
 - A new history row is created every time a failed run is successfully analyzed.
 
-Repeated analysis of the same Azure DevOps run therefore creates duplicate history records. This is known and intentionally deferred.
+Repeated analysis of the same run therefore creates duplicate history records. This is known and intentionally deferred.
 
 ---
 
@@ -724,7 +790,7 @@ Do not ask the user to share the actual password.
 
 The file contains a reusable connection function and a history retrieval function.
 
-The connection function is:
+The connection function follows this pattern:
 
 ```python
 def get_connection():
@@ -739,7 +805,7 @@ def get_connection():
 
 The history function queries the database and converts the returned rows into dictionaries.
 
-The query now uses:
+The query uses:
 
 ```sql
 ORDER BY analyzed_at DESC, id DESC
@@ -794,7 +860,7 @@ http://localhost:5173
 
 A `/favicon.ico` 404 was observed previously and is harmless.
 
-The frontend now checks the HTTP status of both `/analyze` and `/history` requests before attempting to use the returned JSON.
+The frontend checks the HTTP status of both `/analyze` and `/history` requests before attempting to use the returned JSON.
 
 ---
 
@@ -1012,7 +1078,7 @@ http://127.0.0.1:8000/history
 
 It returned JSON containing actual database records.
 
-Example records included:
+Example records observed during earlier testing included:
 
 | ID | Run name | Status | Category |
 |---:|---|---|---|
@@ -1020,11 +1086,13 @@ Example records included:
 | 2 | `20260925.2` | Failed | Authentication |
 | 1 | `20260929.1` | Failed | Authentication |
 
+These are example records from earlier testing, not a guarantee of the database's current contents.
+
 The first two records refer to repeated analyses of the same Azure DevOps run. Their different `analyzed_at` timestamps reflect separate analysis requests.
 
 This confirms that the history endpoint reads persisted database records rather than using hardcoded frontend examples.
 
-The database history query now includes the additional `id DESC` tie-breaker. The frontend displays only the five newest records.
+The database history query uses the additional `id DESC` tie-breaker. The frontend displays five newest records.
 
 Duplicate handling remains a future design decision.
 
@@ -1090,6 +1158,19 @@ The API returned:
   "message": "Pipeline completed successfully."
 }
 ```
+
+### Additional analyzer examples
+
+The analyzer's recent test suite now includes representative examples for:
+
+- A missing Python module.
+- A package version that cannot be resolved.
+- A compilation failure.
+- Ordinary informational messages that should not be classified as failures.
+
+These analyzer tests exercise the rule-based function directly. They do not mean that each example has already been executed as a separate live Azure DevOps pipeline.
+
+The next stage should broaden the test data using realistic CI/CD log excerpts, including ordinary messages that resemble errors but are not actual failures.
 
 ---
 
@@ -1181,15 +1262,15 @@ Completed:
 - Limited the visible history cards to the five newest records.
 - Confirmed that the database retains the stored records beyond the five displayed in React.
 
-### Latest test result
+### Latest analyzer test status
 
-The latest test run completed successfully:
+The most recent test run completed successfully:
 
 ```text
-7 passed in 0.30s
+10 passed in 0.09s
 ```
 
-The existing automated tests cover the analyzer. Database and service-specific automated tests remain to be added.
+The automated suite currently covers analyzer behavior. Database and service-specific automated tests remain to be added.
 
 ---
 
@@ -1252,7 +1333,56 @@ Do not rush into AI/ML before the current application is reliable and understood
 
 ---
 
-## 21. Planned enterprise-like pipeline
+## 21. Analyzer evaluation and realistic log dataset
+
+The next major technical objective is to establish how well the analyzer works against a broader set of representative logs.
+
+The current analyzer has ten automated tests, but ten tests are not enough to demonstrate broad classification accuracy. The existing tests are an important starting point, not proof that the analyzer is production-ready.
+
+### Recommended approach
+
+Build a small, curated collection of approximately 30–50 representative log examples rather than downloading a huge dataset or introducing a complicated machine-learning workflow immediately.
+
+This is a practical starting target, not a formal academic requirement.
+
+The collection should include:
+
+- Dependency failures.
+- Authentication failures.
+- Network failures.
+- Build and compilation failures.
+- Unknown or unsupported failures.
+- Ordinary informational messages.
+- Messages containing words that resemble errors but should not trigger a failure classification.
+
+Each example should have an expected result so the analyzer's output can be checked.
+
+### Evaluation goals
+
+Measure:
+
+- **Correct classifications:** cases assigned the expected category.
+- **False positives:** ordinary or unrelated log messages incorrectly identified as failures.
+- **Missed failures:** genuine failures that the analyzer does not recognize.
+- **Unknown results:** cases where the analyzer cannot identify a supported category.
+
+A simple evaluation script or automated test collection can help measure these results. Keep it straightforward and explainable.
+
+The goal is to improve the rules based on evidence, not simply increase the number of keywords.
+
+### Potential research references
+
+The following resources were identified during earlier research:
+
+- **GHALogs:** a public GitHub Actions workflow-log dataset, with the dataset record available at `https://zenodo.org/records/14796970`. The complete dataset is very large, so downloading it in full is unnecessary for this project.
+- **LogChunks:** research involving failed build logs and root-cause snippets from open-source Travis CI projects. Reference: `https://www.eurecom.eu/publication/7682`
+- **Microsoft Azure Pipelines troubleshooting:** `https://learn.microsoft.com/en-us/azure/devops/pipelines/troubleshooting/troubleshooting?view=azure-devops`
+
+These sources can support the background and evaluation methodology. Any academic report should accurately cite the original publications or documentation and distinguish published findings from the user's own experimental results.
+
+---
+
+## 22. Planned enterprise-like pipeline
 
 For the official demonstration, the current small test pipeline should eventually be supplemented or replaced by a more realistic pipeline.
 
@@ -1289,19 +1419,22 @@ Deployment
 
 The aim is to demonstrate realistic Azure DevOps logs and multiple failure scenarios without introducing unnecessary complexity.
 
+The project does not need a fully production-grade deployment platform to demonstrate its core contribution. A manageable pipeline with controlled failure scenarios and explainable analyzer results is preferable to a complex setup the user cannot confidently defend.
+
 ---
 
-## 22. Backlog — future improvements
+## 23. Backlog — future improvements
 
 These items are intentionally postponed so the current development work stays focused.
 
 ### Analyzer
 
 - Reduce false positives further.
-- Support additional failure patterns.
+- Support additional failure patterns based on real examples.
 - Improve classification logic.
 - Consider multiple evidence lines.
-- Explore a smarter analysis layer after the baseline is reliable.
+- Evaluate category-level performance using labelled examples.
+- Explore a smarter analysis layer after the baseline is reliable and measured.
 
 ### Azure DevOps integration
 
@@ -1345,12 +1478,67 @@ These items are intentionally postponed so the current development work stays fo
 - Improve configuration management.
 - Keep secrets out of Git.
 - Add targeted automated tests.
+- Maintain a small labelled log evaluation set.
+- Measure analyzer performance and document the results.
 - Add documentation where it supports implementation and academic demonstration.
 - Prepare a full code walkthrough and viva explanation near the demo stage.
 
 ---
 
-## 23. Current project checklist
+## 24. Project timeline and working approach
+
+The remaining work should be planned around the December 2–11, 2026 document submission period and the user's regular work schedule.
+
+### Late October
+
+Priority:
+
+1. Verify the current Git working tree.
+2. Confirm the ten analyzer tests pass.
+3. Review the recent analyzer changes.
+4. Expand failure examples incrementally.
+5. Begin distinguishing false positives from genuine failures.
+
+### November
+
+Priority:
+
+1. Evaluate the analyzer using a small labelled log collection.
+2. Improve rules based on test results.
+3. Add targeted service/database tests.
+4. Improve backend error handling where it matters.
+5. Decide whether a small history enhancement is worthwhile.
+6. Develop realistic demonstration scenarios.
+7. Begin assembling genuine screenshots and technical notes for the report.
+
+### Late November to December
+
+Priority:
+
+1. Finalize the implementation and avoid unnecessary new features.
+2. Prepare the dissertation report according to the academic requirements.
+3. Capture screenshots from the working application.
+4. Rehearse the end-to-end demo.
+5. Review the code, design choices, limitations, and alternatives.
+6. Prepare for likely viva questions.
+
+This is a flexible plan, not a rigid daily schedule. If work is busy or the user is tired, complete a smaller task rather than forcing a long session.
+
+### Suggested next working session
+
+Start with verification rather than immediately adding another feature:
+
+1. Run `git status`.
+2. Run `pytest`.
+3. Review the current diff in `app/analyzer.py` and `tests/test_analyzer.py`.
+4. Confirm the frontend and backend still run if a manual end-to-end check is needed.
+5. Begin the next realistic log example only after confirming the baseline.
+
+The first three tasks are sufficient progress for a shorter session.
+
+---
+
+## 25. Current project checklist
 
 ```text
 [✓] Python environment
@@ -1396,24 +1584,32 @@ These items are intentionally postponed so the current development work stays fo
 [✓] History loading indicator
 [✓] Show only five newest history records
 [✓] Sort history newest-first with a tie-breaker
-[✓] Seven existing automated tests pass
+[✓] Ten analyzer tests pass
+[✓] Additional dependency patterns tested
+[✓] Compilation failure tested
 [✓] Code commit 1011807 pushed to GitHub
-[ ] Correct and push the full project status document
+[✓] Comprehensive status document restored and updated in a later commit
+[ ] Confirm current Git working-tree state
+[ ] Commit and push recent analyzer/test changes if still uncommitted
 [ ] Add visible history error UI
 [ ] Review get_connection() configuration and reliability
 [ ] Add database/service tests
 [ ] Decide duplicate-history behavior
 [ ] Decide successful-run persistence
+[ ] Build a curated labelled log evaluation set
+[ ] Measure false positives and missed failures
 [ ] Build enterprise-like pipeline
-[ ] Improve analyzer intelligence
+[ ] Improve analyzer intelligence based on evaluation
 [ ] Final performance and UI polish
+[ ] Prepare dissertation report
+[ ] Prepare end-to-end demo and viva walkthrough
 ```
 
 ---
 
-## 24. Exact current checkpoint
+## 26. Exact current checkpoint
 
-**Date:** 2026-10-21
+**Date:** 2026-10-22
 
 ### Working end-to-end functionality
 
@@ -1430,47 +1626,59 @@ These items are intentionally postponed so the current development work stays fo
 - The dashboard displays no more than five history records at once.
 - The analysis error screen includes a working Retry button.
 - Both frontend requests check the HTTP response status.
-- Database insertion now includes rollback and resource cleanup.
+- Database insertion includes rollback and resource cleanup.
 - The history query sorts by `analyzed_at DESC, id DESC`.
-- The latest automated test run reports **7 passed in 0.30 seconds**.
 
-### Latest code commit
+### Latest analyzer work
+
+The analyzer was recently expanded to recognize additional dependency failures:
+
+- Missing Python modules through `no module named`.
+- Unavailable package versions through `could not find a version that satisfies the requirement`.
+
+Three additional tests were introduced for:
+
+- Missing Python module.
+- No matching package version.
+- Compilation failure.
+
+The latest automated test run reported:
+
+```text
+10 passed in 0.09s
+```
+
+These results confirm that the current analyzer test suite passes. They do not yet establish the analyzer's accuracy on a large or representative production dataset.
+
+### Git checkpoint
+
+Latest confirmed code commit:
 
 ```text
 1011807 Improve history handling and database cleanup
 ```
 
-This commit has been pushed to GitHub.
+Latest confirmed status-document commit:
 
-### Status document
-
-The status document was restored locally from commit `1011807` after an accidentally shortened replacement was committed as `e4d85d5`.
-
-The original comprehensive content should be preserved. The corrected full document has not yet been committed and pushed.
-
-Before pushing the status document, review:
-
-```powershell
-git status
-git diff --stat -- PROJECT_STATUS.md
-git diff -- PROJECT_STATUS.md
+```text
+194deae Update project status 2
 ```
 
-Confirm that the diff contains only the intended status updates and that the original project details remain present.
+The latest analyzer and test changes were made after the code commit. Their current staging and commit status must be verified using `git status` before making further Git changes.
 
 ### Immediate next steps
 
-1. Finish reviewing and committing the corrected full status document.
-2. Inspect `get_connection()` in `app/database.py`.
-3. Improve backend reliability incrementally.
-4. Add targeted database/service tests.
-5. Continue building the realistic pipeline and expanding the analyzer when appropriate.
+1. Verify `git status` and inspect the recent analyzer/test diff.
+2. Run `pytest` and confirm the ten tests still pass.
+3. Continue building representative log examples and testing false positives.
+4. Review backend reliability and add targeted tests.
+5. Develop the evaluation results, realistic demo scenarios, and report material as the December submission period approaches.
 
 Do not revisit completed features unless a problem is discovered or a deliberate improvement is needed.
 
 ---
 
-## 25. User preferences for this project
+## 27. User preferences for this project
 
 - Warm, informal, buddy-like tone.
 - Be direct when something is unnecessary.

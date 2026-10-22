@@ -10,6 +10,8 @@ def analyze_log(log: str) -> dict:
             "module not found",
             "no matching distribution",
             "package not found",
+            "no module named",
+            "could not find a version that satisfies the requirement",
         ],
         "Authentication": [
             "authentication failed",
