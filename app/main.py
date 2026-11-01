@@ -1,4 +1,5 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+import psycopg
 from fastapi.middleware.cors import CORSMiddleware
 
 
@@ -23,8 +24,22 @@ def root():
 
 @app.get("/analyze")
 def analyze():
-    return analyze_latest_run()
+    try:
+        return analyze_latest_run()
+
+    except psycopg.Error:
+        raise HTTPException(
+            status_code=503,
+            detail="Database is currently unavailable. Please try again later."
+        )
 
 @app.get("/history")
 def history():
-    return get_pipeline_history()
+    try:
+        return get_pipeline_history()
+
+    except psycopg.Error:
+        raise HTTPException(
+            status_code=503,
+            detail="Database is currently unavailable. Please try again later."
+        )

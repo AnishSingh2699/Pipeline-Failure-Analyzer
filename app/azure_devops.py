@@ -5,6 +5,7 @@ import requests
 ORGANIZATION = "anish-devops"
 PROJECT = "Pipeline-Failure-Analyzer"
 PIPELINE_ID = 1
+REQUEST_TIMEOUT = 15
 
 pat = os.environ["AZDO_PAT"]
 
@@ -20,11 +21,18 @@ def get_latest_run():
         f"/_apis/pipelines/{PIPELINE_ID}/runs?api-version=7.1"
     )
 
-    response = requests.get(url, headers=headers)
+    response = requests.get(
+        url,
+        headers=headers,
+        timeout=REQUEST_TIMEOUT
+    )
 
     response.raise_for_status()
 
     data = response.json()
+
+    if not data["value"]:
+        return None
 
     return data["value"][0]
 
@@ -35,7 +43,11 @@ def get_run_logs(run_id):
         f"?api-version=7.1"
     )
 
-    response = requests.get(url, headers=headers)
+    response = requests.get(
+        url,
+        headers=headers,
+        timeout=REQUEST_TIMEOUT
+    )
 
     response.raise_for_status()
 
@@ -50,7 +62,12 @@ def get_run_timeline(build_id):
         f"?api-version=7.1"
     )
 
-    response = requests.get(url, headers=headers)
+    response = requests.get(
+        url,
+        headers=headers,
+        timeout=REQUEST_TIMEOUT
+    )
+    
     response.raise_for_status()
 
     return response.json()
@@ -67,7 +84,11 @@ def get_failed_task_log(timeline):
 def get_log_content(log):
     log_url = log["url"] + "?$expand=signedContent&api-version=7.1"
 
-    response = requests.get(log_url, headers=headers)
+    response = requests.get(
+        log_url,
+        headers=headers,
+        timeout=REQUEST_TIMEOUT
+    )
 
     response.raise_for_status()
 
@@ -75,7 +96,10 @@ def get_log_content(log):
 
     signed_url = log_data["signedContent"]["url"]
 
-    content_response = requests.get(signed_url)
+    content_response = requests.get(
+        signed_url,
+        timeout=REQUEST_TIMEOUT
+    )
 
     content_response.raise_for_status()
 

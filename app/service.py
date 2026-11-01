@@ -7,10 +7,30 @@ from app.azure_devops import (
 
 from app.analyzer import analyze_log
 from app.database import get_connection
+from requests.exceptions import RequestException, Timeout
 
 
 def analyze_latest_run():
-    run = get_latest_run()
+    try:
+        run = get_latest_run()
+
+    except Timeout:
+        return {
+            "status": "Error",
+            "message": "Azure DevOps request timed out. Please try again."
+        }
+
+    except RequestException:
+        return {
+            "status": "Error",
+            "message": "Unable to communicate with Azure DevOps. Check the connection or access permissions."
+        }
+
+    if run is None:
+        return {
+            "status": "Not Available",
+            "message": "No pipeline runs were found in Azure DevOps."
+        }
 
     if run["result"] != "failed":
         return {
@@ -18,9 +38,22 @@ def analyze_latest_run():
             "message": "Pipeline completed successfully.",
         }
 
-    timeline = get_run_timeline(run["id"])
-    logs = get_run_logs(run["id"])
-    failure_log = get_failed_task_content(timeline, logs)
+    try:
+        timeline = get_run_timeline(run["id"])
+        logs = get_run_logs(run["id"])
+        failure_log = get_failed_task_content(timeline, logs)
+
+    except Timeout:
+        return {
+            "status": "Error",
+            "message": "Azure DevOps request timed out. Please try again."
+        }
+
+    except RequestException:
+        return {
+            "status": "Error",
+            "message": "Unable to communicate with Azure DevOps. Check the connection or access permissions."
+        }
 
     if failure_log is None:
         return {
