@@ -1,0 +1,141 @@
+
+[
+  {
+    "id": 1,
+    "category": "Dependency",
+    "log": "[2026-11-06 09:00:01] Starting dependency installation...\nERROR: No module named 'requests'\n[2026-11-06 09:00:03] Dependency installation failed.",
+    "reason": "The required Python module is missing."
+  },
+  {
+    "id": 2,
+    "category": "Dependency",
+    "log": "Starting package installation...\nERROR: Could not find a version that satisfies the requirement example-package==99.99\nERROR: No matching distribution found.",
+    "reason": "The requested package version is unavailable."
+  },
+  {
+    "id": 3,
+    "category": "Authentication",
+    "log": "Starting deployment task...\nConnecting to deployment service...\nERROR: Authentication failed. Invalid token.\nDeployment task failed.",
+    "reason": "The deployment service rejected the supplied authentication token."
+  },
+  {
+    "id": 4,
+    "category": "Authentication",
+    "log": "Starting Azure deployment...\nSending deployment request...\nERROR: Unauthorized access. The request was rejected with HTTP 401.",
+    "reason": "The deployment request was rejected because the caller was not authorized."
+  },
+  {
+    "id": 5,
+    "category": "Network",
+    "log": "Starting database connection test...\nConnecting to database server...\nERROR: Connection timed out while connecting to the database.\nDatabase connection test failed.",
+    "reason": "The database connection did not complete before the timeout."
+  },
+  {
+    "id": 6,
+    "category": "Network",
+    "log": "Starting deployment task...\nConnecting to remote server...\nERROR: Connection refused by the remote host.\nDeployment task failed.",
+    "reason": "The remote server refused the connection."
+  },
+  {
+    "id": 7,
+    "category": "Build",
+    "log": "Starting application compilation...\nCompiling source files...\nERROR: Compilation failed.\nBuild task failed.",
+    "reason": "The source code could not be compiled successfully."
+  },
+  {
+    "id": 8,
+    "category": "Build",
+    "log": "Starting application build...\nRunning build command...\nERROR: Build failed while generating application artifacts.\nBuild task failed.",
+    "reason": "The application build process failed."
+  },
+  {
+    "id": 9,
+    "category": "Unknown",
+    "log": "Starting dependency installation...\nINFO: Running pip install requests\nSuccessfully installed requests.\nDependency installation completed.",
+    "reason": "This is a successful dependency installation, not a failure."
+  },
+  {
+    "id": 10,
+    "category": "Unknown",
+    "log": "Starting pipeline...\nINFO: Configuring DNS settings.\nINFO: Retry policy configured for status code 401.\nPipeline configuration completed successfully.",
+    "reason": "These are informational messages and do not indicate an actual failure."
+  },
+  {
+    "id": 11,
+    "category": "Network",
+    "log": "Starting deployment task...\nConnecting to remote server...\nERROR: Failed to establish a connection to the remote server.\nDeployment task failed.",
+    "reason": "The pipeline could not establish a connection to the remote server."
+  },
+  {
+    "id": 12,
+    "category": "Network",
+    "log": "Starting API health check...\nSending request to application endpoint...\nERROR: Unable to reach the destination host.\nHealth check failed.",
+    "reason": "The destination host could not be reached."
+  },
+  {
+    "id": 13,
+    "category": "Authentication",
+    "log": "Starting deployment...\nSubmitting credentials to the deployment service...\nERROR: The server rejected the supplied credentials.\nDeployment failed.",
+    "reason": "The supplied credentials were rejected by the server."
+  },
+  {
+    "id": 14,
+    "category": "Authentication",
+    "log": "Starting Azure resource operation...\nRequesting access to the resource...\nERROR: The access token has expired.\nResource operation failed.",
+    "reason": "The access token expired before the operation could complete."
+  },
+  {
+    "id": 15,
+    "category": "Dependency",
+    "log": "Starting dependency resolution...\nChecking required packages...\nERROR: Unable to resolve package dependency: example-library requires example-core version 5 or higher.",
+    "reason": "A required package dependency could not be resolved."
+  },
+  {
+    "id": 16,
+    "category": "Dependency",
+    "log": "Starting Python environment setup...\nReading requirements.txt...\nERROR: Required package example-library is missing from the environment.",
+    "reason": "A package required by the application is missing."
+  },
+  {
+    "id": 17,
+    "category": "Build",
+    "log": "Starting source code validation...\nParsing application files...\nERROR: The compiler encountered an unexpected token in main.py.",
+    "reason": "The compiler encountered invalid source code."
+  },
+  {
+    "id": 18,
+    "category": "Build",
+    "log": "Starting application packaging...\nGenerating application artifacts...\nERROR: Unable to generate the application package because the source files are invalid.",
+    "reason": "The application could not be packaged because its source files were invalid."
+  },
+  {
+    "id": 19,
+    "category": "Unknown",
+    "log": "Starting deployment preparation...\nWARNING: The deployment service returned HTTP 401 during an earlier connectivity check.\nINFO: Continuing with the configured deployment process.",
+    "reason": "The message mentions HTTP 401 but does not establish an authentication failure."
+  },
+  {
+    "id": 20,
+    "category": "Unknown",
+    "log": "Starting application build...\nWARNING: Compilation may take longer than expected.\nINFO: Build configuration loaded successfully.\nApplication build preparation completed.",
+    "reason": "These are informational and warning messages, not evidence of a build failure."
+  },
+  {
+    "id": 21,
+    "category": "Unknown",
+    "log": "Note: The word unauthorized appears in this documentation example. No authentication request was made.\nPipeline completed successfully.",
+    "reason": "The word unauthorized appears in informational text, not an actual authentication failure."
+},
+{
+    "id": 22,
+    "category": "Unknown",
+    "log": "The test data includes the phrase unexpected token as an example for parser documentation.\nNo compilation or build step was executed.\nPipeline completed successfully.",
+    "reason": "The phrase unexpected token appears in documentation, not an actual build failure."
+},
+{
+    "id": 23,
+    "category": "Authentication",
+    "log": "Retry guidance: A previous attempt may have encountered a connection refused error.\nAuthentication failed: The deployment service rejected the supplied credentials.",
+    "reason": "The actual failure is authentication-related, but an earlier informational line contains a network-related keyword."
+}
+]

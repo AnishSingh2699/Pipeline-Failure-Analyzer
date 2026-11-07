@@ -31,7 +31,7 @@ def test_unknown_failure():
 
     assert result["category"] == "Unknown"
 
-def test_first_matching_failure():
+def test_most_specific_matching_failure():
     log = """Starting pipeline...
 Installing dependencies...
 Running build...
@@ -42,8 +42,8 @@ Pipeline finished."""
 
     result = analyze_log(log)
 
-    assert result["category"] == "Network"
-    assert result["evidence"] == "ERROR: Connection timed out while connecting to the database."
+    assert result["category"] == "Authentication"
+    assert result["evidence"] == "ERROR: Authentication failed. Invalid token."
 
 def test_dependency_command_is_not_failure():
     log = "INFO: Running pip install requests"
