@@ -42,18 +42,33 @@ def analyze_log(log: str) -> dict:
 
     
     best_match = None
-    best_length = 0
+    best_priority = (-1, -1, -1)
 
-    for line in lines:
-        line_lower = line.lower()
+    for line_number, line in enumerate(lines):
+        line_lower = line.lower().strip()
+
+        if line_lower.startswith(("info:", "warning:")):
+            if "error:" in line_lower or "fatal:" in line_lower:
+                severity = 2
+            else:
+                severity = 0
+        elif any(marker in line_lower for marker in ("error:", "##[error]", "fatal:", "##[fatal]")):
+            severity = 2
+        elif any(marker in line_lower for marker in ("##[warning]", "##[section]")):
+            severity = 0
+        else:
+            severity = 1
+
+        if severity == 0:
+            continue
 
         for category, keywords in patterns.items():
             for keyword in keywords:
                 if keyword in line_lower:
-                    length = len(keyword)
+                    priority = (severity, line_number, len(keyword))
 
-                    if length > best_length:
-                        best_length = length
+                    if priority > best_priority:
+                        best_priority = priority
 
                         best_match = {
                             "category": category,
@@ -67,4 +82,4 @@ def analyze_log(log: str) -> dict:
     return {
         "category": "Unknown",
         "matched_pattern": None,
-    }  
+    }

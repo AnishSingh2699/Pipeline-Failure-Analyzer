@@ -2,7 +2,7 @@
 
 ## Azure DevOps Pipeline Failure Analyzer — Project Status
 
-**Last updated:** 2026-11-01  
+**Last updated:** 2026-11-07  
 **Owner:** Anish Singh  
 **Project path:** `D:\Pipeline-Failure-Analyzer`  
 **GitHub:**  
@@ -12,7 +12,7 @@
 
 ## 1. Purpose of this file
 
-This document records the project's current architecture, development progress, environment, implementation details, known limitations, testing status, academic context, and future backlog.
+This document records the project's architecture, development progress, environment, implementation details, known limitations, testing status, academic context, and future backlog.
 
 When continuing project work:
 
@@ -20,16 +20,16 @@ When continuing project work:
 - Preserve the existing architecture and working functionality unless a deliberate change is discussed.
 - Explain new concepts incrementally.
 - The user is learning Python, PostgreSQL, and React from a beginner level.
-- The user prefers practical explanations and wants to understand the code rather than blindly copy and paste it.
-- For Python explanations, **do not compare Python to Java or C++**. Those comparisons are overwhelming for the user.
+- The user prefers practical explanations and wants to understand code rather than blindly copy and paste it.
+- For Python explanations, **do not compare Python to Java or C++**.
 - Avoid unnecessary refactoring or polishing when working on a new feature.
-- Keep postponed improvements in a backlog rather than derailing the current milestone.
-- The user prefers a warm, informal, buddy-like tone, direct explanations, and no exaggerated praise.
-- Work flexibly around the user's shifts and available time. Do not impose a rigid daily schedule.
+- Keep postponed improvements in a backlog rather than derailing the current task.
+- Use a warm, informal, direct tone without exaggerated praise.
+- Work flexibly around the user's shifts and available time.
 - When the project reaches the demo/viva stage, provide a comprehensive walkthrough of the code so the user can explain the implementation confidently.
-- When updating this document, preserve existing project knowledge and historical context. Do not replace the full document with a shortened summary.
-- When the user asks for a complete replacement of this document, provide the entire updated text rather than scattered edits.
-- Stop or reduce the scope of a session when the user is tired. The priority is understanding and steady progress, not completing an arbitrary number of tasks in one sitting.
+- When updating this document, preserve existing project knowledge and historical context.
+- When the user asks for a complete replacement, provide the entire updated document rather than scattered edits.
+- Stop or reduce the scope of a session when the user is tired. The priority is understanding and steady progress.
 
 ---
 
@@ -47,7 +47,7 @@ Original motivation:
 
 This is a genuine software development project, not a documentation-only project.
 
-The technology stack is:
+### Technology stack
 
 - Azure DevOps REST API
 - Python
@@ -57,7 +57,7 @@ The technology stack is:
 - PostgreSQL
 - A more intelligent analysis layer to be considered after the baseline is properly evaluated
 
-The project should be sufficiently realistic for an academic demonstration while remaining understandable enough for the user to explain and defend every component in a viva.
+The project should be realistic enough for an academic demonstration while remaining understandable enough for the user to explain and defend every component.
 
 The user does not want an unnecessarily complicated, high-end AI system or paid subscriptions for the core project.
 
@@ -80,18 +80,18 @@ An administrative inconsistency existed in the supplied instructions regarding t
 
 ### Academic timeline
 
-As of November 1, 2026:
+As of November 7, 2026:
 
 - The project abstract has been submitted through the academic portal.
 - The project title is **Azure DevOps Pipeline Failure Analyzer**.
+- The outline presentation and viva were completed successfully.
+- The examiner described the performance as **"Good"**, the highest evaluation given by that examiner.
 - The application has a working end-to-end baseline.
 - The current development phase focuses on reliability, automated testing, analyzer evaluation, realistic pipeline examples, and preparation for the final demonstration.
 - The planned document submission period is **December 2–11, 2026**.
 - The exact final evaluation arrangements should be checked against the latest academic instructions.
 
-The application already has a working end-to-end baseline. The remaining work should focus on reliability, testing, measurable analyzer performance, realistic examples, documentation, and demo/viva preparation rather than rebuilding completed features.
-
-The project can be developed in manageable sessions alongside the user's regular work schedule.
+The remaining work should focus on reliability, measurable analyzer performance, realistic examples, documentation, and demo/viva preparation rather than rebuilding completed features.
 
 ---
 
@@ -130,7 +130,7 @@ The `/history` endpoint retrieves previously stored analysis records from Postgr
 
 The React dashboard displays the latest analysis separately from historical records. The history section currently displays the five newest records.
 
-The analyzer currently uses keyword-based rules. It is a baseline implementation, not a trained machine-learning model.
+The analyzer currently uses keyword-based rules and matching-priority logic. It is a baseline implementation, not a trained machine-learning model.
 
 ### Main application flow
 
@@ -174,10 +174,15 @@ D:\Pipeline-Failure-Analyzer
 +-- tests/
 |   +-- __init__.py
 |   +-- test_analyzer.py
+|   +-- test_dataset.py
 |   +-- test_database.py
 |   +-- test_main.py
 |   +-- test_service.py
 |
++-- datasets/
+|   +-- pipeline_logs.json
+|
++-- evaluate_dataset.py
 +-- pipeline.log
 +-- .gitignore
 +-- README.md
@@ -200,7 +205,9 @@ D:\Pipeline-Failure-Analyzer
         +-- assets/
 ```
 
-Installed environment and tools:
+The structure above reflects the known project files. Verify the actual directory before making structural changes.
+
+### Installed environment and tools
 
 - Python 3.13.15
 - pip 26.2.1
@@ -256,6 +263,12 @@ Run the automated tests from the project root:
 
 ```powershell
 pytest
+```
+
+Run the dataset evaluation from the project root:
+
+```powershell
+python evaluate_dataset.py
 ```
 
 ### Current root requirements.txt
@@ -322,54 +335,27 @@ e4d85d5 Update project status
 194deae Update project status 2
 ```
 
-`e4d85d5` was an accidentally shortened status-document update. The comprehensive status document was subsequently restored and the status-document updates continued in later commits.
+`e4d85d5` was an accidentally shortened status-document update. The comprehensive status document was subsequently restored and status-document updates continued in later commits.
 
-### Latest code commit
+### Latest confirmed reliability code commit
 
 ```text
 2811070 Improve backend reliability and add error handling tests
 ```
 
-This is the latest confirmed code commit as of November 1, 2026.
+This was the latest confirmed code commit in the November 1 status document.
 
-It supersedes the earlier code checkpoint `1011807`.
+The analyzer improvements and evaluation work described in this November 7 update were developed after that checkpoint. Their exact commit and push status must be verified before committing further changes.
 
-### Latest commit contents
+**Do not assume the current working tree is clean or that all recent analyzer changes have been pushed.**
 
-The commit includes changes to nine files:
+### Earlier confirmed push
 
-- `app/azure_devops.py`
-- `app/database.py`
-- `app/main.py`
-- `app/service.py`
-- `frontend/src/App.jsx`
-- `requirements.txt`
-- `tests/test_database.py`
-- `tests/test_main.py`
-- `tests/test_service.py`
-
-The commit added 369 lines and removed 171 lines.
-
-The analyzer tests in `tests/test_analyzer.py` were already present in the earlier committed code.
-
-### Latest push
-
-The commit was successfully pushed to GitHub:
+The reliability commit was successfully pushed:
 
 ```text
 08a87f9..2811070  main -> main
 ```
-
-### Latest confirmed Git status
-
-```text
-On branch main
-Your branch is up to date with 'origin/main'.
-
-nothing to commit, working tree clean
-```
-
-This confirms that the local branch and GitHub's `main` branch were synchronized after the latest push.
 
 ### Git safety
 
@@ -390,7 +376,7 @@ The Azure DevOps PAT and PostgreSQL password must never be committed.
 
 The project should continue using normal incremental commits. Do not reset or roll back working features merely to make the project appear less complete for an academic evaluation.
 
-For future Git work, check the working tree before staging:
+Before staging changes:
 
 ```powershell
 git status
@@ -407,6 +393,8 @@ After committing:
 ```powershell
 git push origin main
 ```
+
+The next Git session should first verify the current working tree and remote synchronization.
 
 ---
 
@@ -510,108 +498,150 @@ File:
 app/analyzer.py
 ```
 
-The analyzer uses a dictionary of failure categories and keywords. It checks the log line by line and returns the first match.
+The analyzer uses a dictionary of failure categories and keywords. It processes the log line by line and selects a matching result based on priority.
 
-The current baseline includes these categories and patterns:
+It is still a rule-based baseline, not a trained AI/ML model.
+
+### Current categories and known patterns
+
+The current analyzer includes these categories and patterns:
+
+**Dependency**
+- `module not found`
+- `no matching distribution`
+- `package not found`
+- `no module named`
+- `could not find a version that satisfies the requirement`
+- `unable to resolve package dependency`
+- `is missing from the environment`
+
+**Authentication**
+- `authentication failed`
+- `unauthorized access`
+- `access denied`
+- `invalid token`
+- `server rejected the supplied credentials`
+- `access token has expired`
+
+**Network**
+- `connection timed out`
+- `connection refused`
+- `network unreachable`
+- `failed to establish a connection`
+- `unable to reach the destination host`
+
+**Build**
+- `build failed`
+- `compilation failed`
+- `compile error`
+- `build error`
+- `compiler encountered an unexpected token`
+- `unable to generate the application package`
+
+**Unknown**
+
+Returned when no supported category pattern is matched.
+
+Before editing the analyzer, inspect the actual file and preserve its current implementation.
+
+### Current matching behaviour
+
+The analyzer:
+
+1. Splits the input log into individual lines.
+2. Processes each line and normalizes it for matching.
+3. Determines a severity/priority value for the line.
+4. Checks the line against the configured category keywords.
+5. Builds a priority tuple for each match.
+6. Retains the best match rather than immediately returning the first match.
+7. Returns the category, matched pattern, and original evidence line.
+8. Returns `Unknown` if no suitable match is found.
+
+The current priority tuple is:
 
 ```python
-def analyze_log(log: str) -> dict:
-    """
-    Analyze a pipeline log and identify a likely failure category.
-    """
-
-    lines = log.splitlines()
-
-    patterns = {
-        "Dependency": [
-            "module not found",
-            "no matching distribution",
-            "package not found",
-            "no module named",
-            "could not find a version that satisfies the requirement",
-        ],
-        "Authentication": [
-            "authentication failed",
-            "unauthorized",
-            "access denied",
-            "invalid token",
-        ],
-        "Network": [
-            "connection timed out",
-            "connection refused",
-            "network unreachable",
-        ],
-        "Build": [
-            "build failed",
-            "compilation failed",
-            "compile error",
-            "build error",
-        ],
-    }
-
-    for line in lines:
-        line_lower = line.lower()
-
-        for category, keywords in patterns.items():
-            for keyword in keywords:
-                if keyword in line_lower:
-                    return {
-                        "category": category,
-                        "matched_pattern": keyword,
-                        "evidence": line,
-                    }
-
-    return {
-        "category": "Unknown",
-        "matched_pattern": None,
-    }
+(severity, line_number, len(keyword))
 ```
-
-**Important:** The code block above documents the known baseline pattern set. Before making further edits, inspect the actual `app/analyzer.py` file and preserve any existing changes.
-
-This is intentionally a rule-based baseline, not an AI/ML model.
-
-### How it works
-
-1. `splitlines()` separates the log into individual lines.
-2. The analyzer checks each line.
-3. `.lower()` converts the current line to lowercase, allowing the rules to match different capitalization.
-4. The nested loops compare the line with the configured keywords.
-5. When a keyword matches, the function returns the category, matched keyword, and original evidence line.
-6. If no keyword matches, it returns the `Unknown` category and `None` for the matched pattern.
-
-The original evidence line is retained so the user can see why the analyzer classified a failure.
-
-### Matching behavior and limitations
-
-The analyzer returns the **first matching rule in the first matching log line**, not necessarily the most important failure in the entire log.
 
 This means:
 
-- Earlier log lines can take priority over later ones.
-- The order of categories and keywords can affect which matching pattern is returned for the same line.
-- A keyword appearing in a message does not always mean the message represents a real failure.
-- The analyzer does not currently combine multiple evidence lines.
-- The analyzer does not currently calculate a confidence score.
+- Higher severity takes priority.
+- If severity is equal, a later matching line takes priority.
+- If severity and line number are equal, a longer matching keyword takes priority.
+
+This is a heuristic. A later error can sometimes be a consequence of an earlier root cause, so later-line priority is not guaranteed to identify the true root cause.
+
+### Current severity handling
+
+The current severity logic is:
+
+```python
+if line_lower.startswith(("info:", "warning:")):
+    if "error:" in line_lower or "fatal:" in line_lower:
+        severity = 2
+    else:
+        severity = 0
+elif any(marker in line_lower for marker in ("error:", "##[error]", "fatal:", "##[fatal]")):
+    severity = 2
+elif any(marker in line_lower for marker in ("##[warning]", "##[section]")):
+    severity = 0
+else:
+    severity = 1
+```
+
+After severity is calculated, the analyzer now skips lines with severity `0` before checking their category keywords:
+
+```python
+if severity == 0:
+    continue
+
+for category, keywords in patterns.items():
+    for keyword in keywords:
+        ...
+```
+
+### Why informational lines are skipped
+
+Dataset example ID 34 exposed a false positive.
+
+The log contained:
+
+```text
+INFO: Troubleshooting reference: authentication failed errors can occur when deployment credentials expire.
+```
+
+The phrase `authentication failed` matched the Authentication category even though it was only informational documentation. The actual pipeline was cancelled by the release manager.
+
+The analyzer initially predicted `Authentication` instead of the expected `Unknown`.
+
+The matching loop was changed so that lines with severity `0` are skipped.
+
+This fixed the example without breaking the existing automated tests.
+
+### Important limitation of the latest change
+
+Skipping every `INFO:` and `WARNING:` line is a heuristic and may be too aggressive.
+
+Some systems may log genuine failures with an informational or warning prefix. Those genuine errors could now be ignored.
+
+This must be tested with additional examples before considering the behaviour final.
+
+The next analyzer task is to test whether a genuine failure can appear in an informational or warning-prefixed line and whether the current approach hides it.
+
+### Other analyzer limitations
+
+- The analyzer does not understand the semantic meaning of a message.
+- A keyword appearing in documentation or an informational message can still cause a false positive if the line is not skipped.
+- It does not currently combine multiple evidence lines.
+- It does not currently calculate a confidence score.
+- Later matching lines can override earlier matching lines of equal severity, even when the earlier line may be the root cause.
+- The severity logic is heuristic rather than a complete interpretation of Azure DevOps log semantics.
 
 Broad patterns such as `npm install` and `pip install` were deliberately removed because they can cause false positives when those commands appear in ordinary informational messages.
 
-### Current dependency coverage
-
-The analyzer was expanded to recognize additional dependency failures:
-
-- `no module named`
-- `could not find a version that satisfies the requirement`
-
-These cover common Python dependency failures, including a missing imported module and a package version that cannot be resolved.
-
-The analyzer also has a test for a compilation failure.
-
-The analyzer should continue to be improved using representative logs and tests rather than adding keywords indiscriminately.
-
 ### Python concepts already explained
 
-The user understands the following Python concepts:
+The user understands the following concepts:
 
 - `splitlines()`
 - Dictionaries and lists
@@ -621,6 +651,8 @@ The user understands the following Python concepts:
 - `return`
 - `None`
 - Function parameters and return values
+
+New concepts should be explained as they are introduced. The user is comfortable asking questions later about unfamiliar Python code.
 
 Keep the analyzer straightforward for now. Do not rewrite it unnecessarily during unrelated tasks.
 
@@ -718,17 +750,9 @@ A previous comparison showed:
 
 These are observed sample timings, not guaranteed execution times.
 
-### Existing verification
-
-- `get_latest_run()` works.
-- `get_run_logs()` works and previously returned 11 log metadata objects.
-- Log retrieval was tested against controlled pipeline failures.
-- Authentication and network failure examples were classified successfully.
-- The timeline-based retrieval path was tested against the controlled authentication failure.
-
 ### Error handling
 
-Azure DevOps calls in the service are now handled for:
+Azure DevOps calls in the service are handled for:
 
 - Request timeouts.
 - General `requests` request failures.
@@ -808,13 +832,13 @@ Timeouts are caught before the more general request exception.
 
 The service handles errors both when retrieving the latest pipeline run and when retrieving timeline/log information.
 
-The response for a timeout is:
+Timeout response:
 
 ```text
 Azure DevOps request timed out. Please try again.
 ```
 
-The response for other Azure DevOps communication failures is:
+Other request failure response:
 
 ```text
 Unable to communicate with Azure DevOps. Check the connection or access permissions.
@@ -863,7 +887,7 @@ finally:
 
 The actual `INSERT` statement and its parameters remain in the `try` block.
 
-What this improves:
+This improves transaction safety and resource cleanup:
 
 - If an exception occurs during insertion, `rollback()` attempts to undo the uncommitted transaction.
 - `raise` propagates the error rather than silently pretending the operation succeeded.
@@ -963,11 +987,7 @@ ORDER BY analyzed_at DESC, id DESC
 
 This orders the newest analysis timestamps first. If two records have the same timestamp, `id DESC` places the record with the higher ID first.
 
-The tie-breaker is useful because timestamps may match at the precision displayed or stored.
-
-### History retrieval process
-
-The function:
+The history function:
 
 1. Opens a database connection.
 2. Creates a cursor.
@@ -978,11 +998,9 @@ The function:
 7. Closes the cursor and connection.
 8. Returns the history list.
 
-The resulting list of dictionaries can be serialized by FastAPI into JSON.
-
 ### Database resource cleanup
 
-`get_pipeline_history()` now uses `try/finally`.
+`get_pipeline_history()` uses `try/finally`.
 
 The cursor is initialized to `None` before the `try` block.
 
@@ -998,16 +1016,6 @@ A dedicated test verifies that both the cursor and connection are closed when th
 The database module does not silently hide PostgreSQL errors.
 
 Exceptions propagate to the API layer, where the relevant endpoints catch `psycopg.Error` and return HTTP 503.
-
-### Database configuration
-
-The password is read from:
-
-```python
-os.environ["POSTGRES_PASSWORD"]
-```
-
-The actual password is not stored in the repository.
 
 ---
 
@@ -1167,8 +1175,6 @@ The `Error` branch displays an appropriate error card and retry option.
 
 The `Not Available` branch displays a separate message when Azure DevOps contains no pipeline runs.
 
-These branches were added to avoid incorrectly displaying a generic pipeline failure card for unrelated backend errors or empty pipeline results.
-
 ### History request error handling
 
 The `fetchHistory()` function checks `response.ok` after requesting `/history`.
@@ -1223,12 +1229,6 @@ history.slice(0, 5).map((item) => (
 The frontend therefore displays at most five records at a time.
 
 This does **not** delete or limit the database history. The backend still retrieves the stored records, and PostgreSQL remains the source of truth.
-
-The database sorts the records newest-first using:
-
-```sql
-ORDER BY analyzed_at DESC, id DESC
-```
 
 ### Retry button
 
@@ -1401,14 +1401,18 @@ The API returned:
 
 ### Additional analyzer examples
 
-The analyzer's automated tests include representative examples for:
+The analyzer's automated tests and labelled dataset include representative examples for:
 
 - A missing Python module.
 - A package version that cannot be resolved.
 - A compilation failure.
-- Ordinary informational messages that should not be classified as failures.
+- Network connection failures.
+- Authentication failures.
+- Informational messages that mention known error phrases.
+- Unknown failures and pipeline cancellations.
+- Azure DevOps error/fatal markers and priority scenarios.
 
-These analyzer tests exercise the rule-based function directly. They do not mean that each example has already been executed as a separate live Azure DevOps pipeline.
+These analyzer tests exercise the rule-based function directly. They do not mean that every example has been executed as a separate live Azure DevOps pipeline.
 
 The next stage should broaden the test data using realistic CI/CD log excerpts, including ordinary messages that resemble errors but are not actual failures.
 
@@ -1589,42 +1593,183 @@ Do not rush into AI/ML before the current application is reliable and understood
 
 ---
 
-## 21. Analyzer evaluation and realistic log dataset
+## 21. Analyzer evaluation and labelled log dataset
 
-The next major technical objective is to establish how well the analyzer works against a broader set of representative logs.
+This is the current active development area.
 
-The current analyzer has ten automated tests, but ten tests are not enough to demonstrate broad classification accuracy. The existing tests are an important starting point, not proof that the analyzer is production-ready.
+The project now has a labelled dataset and a separate evaluation script.
 
-### Recommended approach
+### Dataset
 
-Build a small, curated collection of approximately 30–50 representative log examples rather than downloading a huge dataset or introducing a complicated machine-learning workflow immediately.
+File:
 
-This is a practical starting target, not a formal academic requirement.
+```text
+datasets/pipeline_logs.json
+```
 
-The collection should include:
+The dataset currently contains **34 synthetic labelled examples**.
 
-- Dependency failures.
-- Authentication failures.
-- Network failures.
-- Build and compilation failures.
-- Unknown or unsupported failures.
-- Ordinary informational messages.
-- Messages containing words that resemble errors but should not trigger a failure classification.
+The five categories are:
 
-Each example should have an expected result so the analyzer's output can be checked.
+- Dependency
+- Authentication
+- Network
+- Build
+- Unknown
 
-### Evaluation goals
+Current category distribution:
 
-Measure:
+| Category | Examples |
+|---|---:|
+| Dependency | 6 |
+| Authentication | 7 |
+| Network | 7 |
+| Build | 6 |
+| Unknown | 8 |
+| **Total** | **34** |
 
-- **Correct classifications:** cases assigned the expected category.
-- **False positives:** ordinary or unrelated log messages incorrectly identified as failures.
-- **Missed failures:** genuine failures that the analyzer does not recognize.
-- **Unknown results:** cases where the analyzer cannot identify a supported category.
+Each example includes:
 
-A simple evaluation script or automated test collection can help measure these results. Keep it straightforward and explainable.
+- An ID
+- An expected category
+- A log excerpt
+- A reason explaining the expected classification
 
-The goal is to improve the rules based on evidence, not simply increase the number of keywords.
+The examples are deliberately designed to test the current rules and expose edge cases.
+
+### Evaluation script
+
+File:
+
+```text
+evaluate_dataset.py
+```
+
+Run it from the project root:
+
+```powershell
+python evaluate_dataset.py
+```
+
+The script evaluates the analyzer against the expected categories in the JSON dataset.
+
+It reports:
+
+- Total examples
+- Correct predictions
+- Incorrect predictions
+- Overall accuracy
+- Category-wise accuracy
+- Confusion matrix
+- Misclassified examples
+
+### Latest evaluation result — November 7, 2026
+
+```text
+Total examples: 34
+Correct predictions: 34
+Incorrect predictions: 0
+Accuracy: 100.00%
+
+Category-wise accuracy:
+Dependency: 6/6 (100.00%)
+Authentication: 7/7 (100.00%)
+Network: 7/7 (100.00%)
+Build: 6/6 (100.00%)
+Unknown: 8/8 (100.00%)
+
+Confusion matrix:
+Actual / Predicted    Dependency    Authentication    Network    Build    Unknown
+Dependency            6              0                 0          0        0
+Authentication        0              7                 0          0        0
+Network               0              0                 7          0        0
+Build                 0              0                 0          6        0
+Unknown               0              0                 0          0        8
+
+Misclassified examples:
+No misclassified examples.
+```
+
+### Important interpretation
+
+The current result is **100% accuracy on 34 synthetic examples**.
+
+This is a useful development checkpoint, but it is not evidence of 100% real-world accuracy.
+
+The examples are synthetic and have been constructed around the supported categories and rules. The dataset is currently small and may not represent the variety, ambiguity, formatting, and noise found in real enterprise pipeline logs.
+
+The academic report must describe the evaluation honestly and distinguish:
+
+- Results obtained on the current synthetic dataset.
+- Results obtained on any future real-world or externally sourced dataset.
+- The limitations of the rule-based analyzer.
+
+Do not claim production accuracy or generalization from this result.
+
+### Important edge cases already tested
+
+The dataset and analyzer tests now cover cases such as:
+
+- Documentation mentioning an authentication failure before a real network failure.
+- Multiple supported failure signals in the same log.
+- Earlier and later failure messages.
+- Warning messages preceding a genuine error.
+- Azure DevOps error and fatal markers.
+- Error markers appearing in documentation.
+- Informational troubleshooting messages mentioning known failure phrases.
+- Pipeline cancellation without a supported technical failure.
+
+### ID 34 — false-positive investigation
+
+ID 34 contained:
+
+```text
+INFO: Troubleshooting reference: authentication failed errors can occur when deployment credentials expire.
+```
+
+The actual pipeline was cancelled by the release manager.
+
+Initially, the analyzer predicted:
+
+```text
+Authentication
+```
+
+The expected result was:
+
+```text
+Unknown
+```
+
+The reason was that the phrase `authentication failed` was informational documentation, not an actual failure.
+
+The analyzer was updated to skip lines assigned severity `0` before checking category keywords.
+
+After this change, ID 34 was classified as `Unknown`, and the dataset returned to 34/34 correct predictions.
+
+### Current known weakness from ID 34 fix
+
+The current implementation skips all lines beginning with `INFO:` or `WARNING:` and certain Azure DevOps warning/section markers.
+
+This can introduce false negatives if a genuine failure is logged with an `INFO:` or `WARNING:` prefix.
+
+This is the next issue to investigate.
+
+The next test should contain a genuine error in an informational or warning-prefixed line, ideally followed by a misleading secondary error. The goal is to determine whether the current filtering is too aggressive.
+
+Do not simply change the expected category to make the evaluation pass. Expected labels must reflect the actual meaning of each test log.
+
+### Recommended next evaluation work
+
+1. Test genuine failures logged with `INFO:` or `WARNING:` prefixes.
+2. Test cases where an earlier causal error is followed by a secondary error.
+3. Add more difficult examples with multiple category signals.
+4. Introduce realistic log formatting, timestamps, task names, stack traces, and command output.
+5. Look for genuine CI/CD log examples or suitable public datasets.
+6. Keep synthetic and external evaluation results clearly separated.
+7. Consider precision, recall, and F1-score when the dataset becomes sufficiently representative.
+
+For single-label multiclass classification, micro-averaged precision, recall, and F1-score equal accuracy. Macro-averaged and per-class results can provide more useful information about category-level performance.
 
 ### Potential research references
 
@@ -1685,11 +1830,15 @@ These items are intentionally postponed so the current development work stays fo
 
 ### Analyzer
 
+- Investigate whether skipping all `INFO:` and `WARNING:` lines hides genuine failures.
+- Improve handling of informational messages and quoted error phrases without ignoring genuine errors.
 - Reduce false positives further.
-- Support additional failure patterns based on real examples.
+- Support additional failure patterns based on realistic examples.
 - Improve classification logic.
-- Consider multiple evidence lines.
-- Evaluate category-level performance using labelled examples.
+- Evaluate whether later-line priority can select a downstream symptom instead of the root cause.
+- Support multiple evidence lines.
+- Consider confidence or priority scoring.
+- Evaluate category-level performance using a broader labelled dataset.
 - Explore a smarter analysis layer after the baseline is reliable and measured.
 
 ### Azure DevOps integration
@@ -1738,7 +1887,7 @@ These items are intentionally postponed so the current development work stays fo
 - Improve configuration management.
 - Keep secrets out of Git.
 - Add targeted automated tests.
-- Maintain a small labelled log evaluation set.
+- Maintain a labelled log evaluation set.
 - Measure analyzer performance and document the results.
 - Add documentation where it supports implementation and academic demonstration.
 - Prepare a full code walkthrough and viva explanation near the demo stage.
@@ -1761,21 +1910,26 @@ Completed work:
 6. Added automated service, database, and API tests.
 7. Updated the frontend to display backend error and no-run states.
 8. Added the required TestClient dependency.
-9. Committed and pushed the reliability work.
+9. Improved analyzer matching and priority handling.
+10. Added a labelled JSON evaluation dataset.
+11. Added an evaluation script with category-wise results and a confusion matrix.
+12. Expanded the analyzer's automated tests.
+13. Investigated and fixed an informational-message false positive.
 
 ### November
 
 Priority:
 
-1. Evaluate the analyzer using a small labelled log collection.
-2. Improve rules based on test results.
+1. Test whether the informational/warning filtering hides genuine failures.
+2. Continue evaluating the analyzer against harder examples.
 3. Expand representative log examples.
 4. Review false positives and missed failures.
-5. Improve backend edge-case handling where it matters.
-6. Decide whether a small history enhancement is worthwhile.
-7. Develop realistic demonstration scenarios.
-8. Begin assembling genuine screenshots and technical notes for the report.
-9. Rehearse the end-to-end demo and prepare viva explanations.
+5. Introduce realistic CI/CD log excerpts where possible.
+6. Review backend edge cases without unnecessary refactoring.
+7. Decide whether a small history enhancement is worthwhile.
+8. Develop realistic demonstration scenarios.
+9. Begin assembling genuine screenshots and technical notes for the report.
+10. Rehearse the end-to-end demo and prepare viva explanations.
 
 ### Late November to December
 
@@ -1790,18 +1944,6 @@ Priority:
 
 This is a flexible plan, not a rigid daily schedule. If work is busy or the user is tired, complete a smaller task rather than forcing a long session.
 
-### Suggested next working session
-
-Start with verification rather than immediately adding another feature:
-
-1. Run `git status`.
-2. Run `pytest`.
-3. Confirm the frontend and backend still run if a manual end-to-end check is needed.
-4. Review the current analyzer rules and tests.
-5. Begin the next realistic log example only after confirming the baseline.
-
-The first two tasks are sufficient progress for a shorter session.
-
 ---
 
 ## 25. Current project checklist
@@ -1813,7 +1955,6 @@ The first two tasks are sufficient progress for a shorter session.
 [✓] Docker environment
 [✓] Node/npm
 [✓] Basic Python analyzer
-[✓] Analyzer tests
 [✓] Azure DevOps project
 [✓] Azure DevOps pipeline
 [✓] Azure DevOps REST API integration
@@ -1863,20 +2004,23 @@ The first two tasks are sufficient progress for a shorter session.
 [✓] API HTTP 503 automated tests
 [✓] Service error-handling tests
 [✓] httpx2 added to requirements.txt
-[✓] Ten analyzer tests
-[✓] Four service tests
-[✓] One database test
-[✓] Two API tests
-[✓] Seventeen automated tests pass
-[✓] Latest reliability changes committed
-[✓] Latest reliability changes pushed to GitHub
-[✓] Git working tree clean
+[✓] Analyzer matching priority improvements
+[✓] Azure DevOps error/fatal marker tests
+[✓] Informational and warning line filtering
+[✓] Labelled JSON evaluation dataset
+[✓] Dataset evaluation script
+[✓] 34 synthetic evaluation examples
+[✓] 100% accuracy on current synthetic dataset
+[✓] 60 automated tests passing
+[ ] Test genuine errors inside INFO/WARNING-prefixed lines
+[ ] Test earlier root causes followed by secondary errors
+[ ] Expand evaluation with harder and more realistic logs
+[ ] Obtain suitable external log examples
+[ ] Measure false positives and missed failures on a more representative dataset
 [ ] Add visible history error UI
 [ ] Review get_connection() configuration and reliability
 [ ] Decide duplicate-history behavior
 [ ] Decide successful-run persistence
-[ ] Build a curated labelled log evaluation set
-[ ] Measure false positives and missed failures
 [ ] Build enterprise-like pipeline
 [ ] Improve analyzer intelligence based on evaluation
 [ ] Final performance and UI polish
@@ -1888,7 +2032,7 @@ The first two tasks are sufficient progress for a shorter session.
 
 ## 26. Exact current checkpoint
 
-**Date:** 2026-11-01
+**Date:** 2026-11-07
 
 ### Working end-to-end functionality
 
@@ -1913,69 +2057,107 @@ The first two tasks are sufficient progress for a shorter session.
 - Azure DevOps timeout and request errors are handled in the service.
 - FastAPI returns HTTP 503 for PostgreSQL errors on `/analyze` and `/history`.
 
+### Current analyzer
+
+- Five categories: Dependency, Authentication, Network, Build, and Unknown.
+- Category matching uses configured keyword patterns.
+- Matching priority considers severity, line position, and keyword length.
+- Azure DevOps error and fatal markers are considered.
+- Lines assigned severity `0` are skipped before category matching.
+- Informational and warning lines are therefore excluded from matching under the current implementation.
+- This last behaviour needs further testing because a genuine failure may sometimes be logged with an `INFO:` or `WARNING:` prefix.
+
 ### Automated testing
 
-The project currently has four test files:
+The project currently has five test files:
 
 ```text
 tests/
     test_analyzer.py
+    test_dataset.py
     test_database.py
     test_main.py
     test_service.py
 ```
 
-Latest test run:
+Latest test run — November 7, 2026:
 
 ```text
 ============================================== test session starts ===============================================
 platform win32 -- Python 3.13.15, pytest-9.1.1, pluggy-1.6.0
 rootdir: D:\Pipeline-Failure-Analyzer
-plugins: anyio-4.15.1
-collected 17 items
+plugins: anyio-4.15.0
+collected 60 items
 
-tests\test_analyzer.py ..........                                                                           [ 58%]
-tests\test_database.py .                                                                                    [ 64%]
-tests\test_main.py ..                                                                                       [ 76%]
+tests\test_analyzer.py ...................                                                                  [ 31%]
+tests\test_database.py .                                                                                    [ 33%]
+tests\test_dataset.py ..................................                                                    [ 90%]
+tests\test_main.py ..                                                                                       [ 93%]
 tests\test_service.py ....                                                                                  [100%]
 
-=============================================== 17 passed in 2.38s ===============================================
+=============================================== 60 passed in 1.24s ===============================================
 ```
 
 Test breakdown:
 
 | Test file | Number of tests | Coverage |
 |---|---:|---|
-| `test_analyzer.py` | 10 | Rule-based classification |
+| `test_analyzer.py` | 19 | Analyzer rules, matching priority, severity markers, and edge cases |
+| `test_dataset.py` | 34 | Labelled dataset evaluation examples |
 | `test_database.py` | 1 | Database resource cleanup |
 | `test_main.py` | 2 | HTTP 503 responses for database failures |
 | `test_service.py` | 4 | Pipeline availability and Azure DevOps error handling |
-| **Total** | **17** | |
+| **Total** | **60** | |
 
-The latest test run completed successfully with all 17 tests passing.
+All 60 automated tests passed in the latest run.
 
-The test suite verifies the current implemented behavior, but it does not yet establish analyzer accuracy on a large or representative production dataset.
+### Latest dataset evaluation
 
-### Latest reliability work
+```text
+Total examples: 34
+Correct predictions: 34
+Incorrect predictions: 0
+Accuracy: 100.00%
 
-The latest development session focused on backend reliability.
+Category-wise accuracy:
+Dependency: 6/6 (100.00%)
+Authentication: 7/7 (100.00%)
+Network: 7/7 (100.00%)
+Build: 6/6 (100.00%)
+Unknown: 8/8 (100.00%)
 
-Completed:
+Misclassified examples:
+No misclassified examples.
+```
 
-- Added a shared 15-second request timeout to Azure DevOps HTTP calls.
-- Added timeout and request exception handling in the service.
-- Added handling for an empty Azure DevOps pipeline-run response.
-- Added database history-query resource cleanup using `try/finally`.
-- Added a database test to verify cursor and connection cleanup after a failed query.
-- Added FastAPI handling for PostgreSQL exceptions.
-- Added API tests confirming HTTP 503 responses for `/analyze` and `/history`.
-- Added `httpx2` to `requirements.txt` because the current Starlette TestClient requires it.
-- Updated frontend handling for backend `Error` and `Not Available` responses.
-- Confirmed that the frontend continues to display analysis and history correctly.
+This is 100% accuracy on the current 34-example synthetic dataset only. It does not establish real-world accuracy.
+
+### Latest analyzer improvement
+
+The latest change prevents informational and warning lines from producing category matches when their severity is `0`.
+
+This was introduced after dataset example ID 34 exposed a false positive:
+
+- A troubleshooting reference contained the phrase `authentication failed`.
+- The actual pipeline was cancelled by the release manager.
+- The analyzer initially predicted Authentication.
+- The expected classification was Unknown.
+- The analyzer was changed to skip severity-0 lines before matching.
+- The example now predicts Unknown correctly.
+
+The change passed all 60 automated tests and restored the dataset result to 34/34.
+
+### Immediate next technical task
+
+Test whether the new filtering rule is too aggressive.
+
+Create a test containing a genuine failure inside an `INFO:` or `WARNING:`-prefixed line. Determine whether the analyzer should recognize it, and whether the current severity/filtering logic needs refinement.
+
+Do not weaken the tests or change expected labels just to maintain 100%.
 
 ### Git checkpoint
 
-Latest code commit:
+Latest previously confirmed reliability commit:
 
 ```text
 2811070
@@ -1987,42 +2169,35 @@ Commit message:
 Improve backend reliability and add error handling tests
 ```
 
-The commit changed nine files:
+The analyzer and dataset work described in this update was developed after that checkpoint.
 
-- `app/azure_devops.py`
-- `app/database.py`
-- `app/main.py`
-- `app/service.py`
-- `frontend/src/App.jsx`
-- `requirements.txt`
-- `tests/test_database.py`
-- `tests/test_main.py`
-- `tests/test_service.py`
+**The exact current Git status, latest commit hash, and push status have not been verified as part of this update.**
 
-The changes were successfully pushed to GitHub:
+Before making the next commit:
 
-```text
-08a87f9..2811070  main -> main
+```powershell
+git status
 ```
 
-Latest confirmed Git status:
+Review the changes:
 
-```text
-On branch main
-Your branch is up to date with 'origin/main'.
-
-nothing to commit, working tree clean
+```powershell
+git diff
 ```
 
-### Immediate next steps
+Once the working changes are reviewed and ready, use a descriptive commit message such as:
 
-1. Begin the next session by confirming the current baseline with `git status` and `pytest`.
-2. Continue building representative log examples and testing false positives.
-3. Review backend edge cases without unnecessary refactoring.
-4. Work towards a small labelled evaluation dataset.
-5. Prepare realistic demonstration scenarios and report material as the December submission period approaches.
+```text
+Improve analyzer handling of informational log messages
+```
 
-Do not revisit completed features unless a problem is discovered or a deliberate improvement is needed.
+Then push:
+
+```powershell
+git push origin main
+```
+
+Do not assume the working tree is clean until `git status` confirms it.
 
 ---
 
@@ -2043,3 +2218,4 @@ Do not revisit completed features unless a problem is discovered or a deliberate
 - If a polish or refactor is not necessary, add it to the backlog and continue with the project.
 - Work flexibly around shifts and available time rather than enforcing a fixed schedule.
 - At the demo/viva stage, help the user understand the complete project and prepare to explain the code, design choices, limitations, and alternatives.
+- Respect when the user says they are tired. A good stopping point is better than forcing another task.

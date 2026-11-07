@@ -137,5 +137,71 @@
     "category": "Authentication",
     "log": "Retry guidance: A previous attempt may have encountered a connection refused error.\nAuthentication failed: The deployment service rejected the supplied credentials.",
     "reason": "The actual failure is authentication-related, but an earlier informational line contains a network-related keyword."
+},
+{
+    "id": 24,
+    "category": "Network",
+    "log": "Deployment documentation: Authentication failed errors may occur when credentials are invalid.\nConnection timed out while attempting to reach the deployment server.",
+    "reason": "The authentication phrase appears in documentation, but the actual pipeline failure is a network timeout."
+},
+{
+    "id": 25,
+    "category": "Network",
+    "log": "Installing application dependencies...\nERROR: No module named 'requests'.\nStarting deployment...\nERROR: Connection timed out while connecting to the deployment server.\nPipeline execution failed.",
+    "reason": "The log contains both a dependency error and a network error. The deployment ultimately fails due to the network timeout."
+},
+{
+    "id": 26,
+    "category": "Dependency",
+    "log": "Retry guidance: A previous connection timed out while contacting the package server.\nERROR: No module named 'cryptography'.\nPipeline execution failed.",
+    "reason": "The network timeout is mentioned as an earlier retry event, but the actual failure is a missing Python dependency."
+},
+{
+    "id": 27,
+    "category": "Build",
+    "log": "WARNING: Authentication failed during an earlier connectivity check. Credentials were refreshed successfully.\nStarting application build...\nERROR: Compilation failed due to an invalid source file.\nPipeline execution failed.",
+    "reason": "The authentication issue was resolved during an earlier check. The actual pipeline failure is a compilation error."
+},
+{
+    "id": 28,
+    "category": "Authentication",
+    "log": "WARNING: Unable to generate the application package during an optional documentation check. The check was skipped.\nStarting deployment...\nERROR: Authentication failed. The deployment service rejected the supplied credentials.\nPipeline execution failed.",
+    "reason": "The optional documentation check was skipped and did not stop the pipeline. The actual deployment failure is authentication-related."
+},
+{
+    "id": 29,
+    "category": "Dependency",
+    "log": "Starting pipeline execution...\nPreparing build environment...\nChecking Python dependencies...\nWARNING: An older package version is available.\nInstalling required packages...\nCollecting deployment-utils\nERROR: Could not find a version that satisfies the requirement deployment-utils==5.4.2\nERROR: No matching distribution found for deployment-utils==5.4.2\nBuild process terminated.\nPipeline execution failed.",
+    "reason": "The pipeline fails while installing a required Python dependency because the specified package version cannot be found. The earlier package-version warning is unrelated."
+},
+{
+    "id": 30,
+    "category": "Authentication",
+    "log": "Starting deployment pipeline...\nChecking required dependencies...\nAll required packages are already installed.\nDependency validation completed successfully.\nPreparing deployment credentials...\nWARNING: The stored service connection was last updated several months ago.\nConnecting to deployment service...\nERROR: Access token has expired.\nERROR: Authentication failed while accessing the deployment service.\nDeployment aborted.\nPipeline execution failed.",
+    "reason": "Dependency validation completed successfully. The deployment failed because the access token had expired, causing authentication to fail."
+},
+{
+    "id": 31,
+    "category": "Network",
+    "log": "Starting deployment pipeline...\nValidating deployment configuration...\nConfiguration validation completed successfully.\nChecking service credentials...\nAuthentication successful.\nConnecting to deployment endpoint...\nWARNING: The endpoint response is slower than usual.\nRetry attempt 1 of 3...\nRetry attempt 2 of 3...\nERROR: Connection refused by the deployment server.\nFailed to establish a connection after 3 attempts.\nDeployment aborted.\nPipeline execution failed.",
+    "reason": "Configuration validation and authentication completed successfully. The deployment failed because the deployment server refused the network connection."
+},
+{
+    "id": 32,
+    "category": "Build",
+    "log": "Starting CI pipeline...\nRestoring project dependencies...\nAll dependencies restored successfully.\nRunning source validation...\nSource validation completed successfully.\nStarting application compilation...\nWARNING: An optional optimization setting is not enabled.\nCompiling application modules...\nERROR: Compilation failed due to an unexpected token in DeploymentConfig.cs.\nCompiler encountered an unexpected token while processing the deployment configuration.\nBuild process terminated.\nPipeline execution failed.",
+    "reason": "Dependency restoration and source validation succeeded. The pipeline failed during application compilation because the compiler encountered an unexpected token."
+},
+{
+    "id": 33,
+    "category": "Unknown",
+    "log": "Starting pipeline execution...\nLoading pipeline configuration...\nConfiguration loaded successfully.\nChecking agent availability...\nAgent status: Online.\nPreparing execution workspace...\nWARNING: An optional diagnostic setting is disabled.\nWaiting for approval from the release manager...\nApproval request is still pending.\nPipeline execution was cancelled by the user.\nFinal status: Canceled.",
+    "reason": "The pipeline was cancelled while waiting for manual approval. There is no evidence of a dependency, authentication, network, or build failure."
+},
+{
+    "id": 34,
+    "category": "Unknown",
+    "log": "Starting pipeline execution...\nINFO: Troubleshooting reference: authentication failed errors can occur when deployment credentials expire.\nLoading release configuration...\nConfiguration loaded successfully.\nRunning deployment approval checks...\nWaiting for manual approval...\nPipeline execution was cancelled by the release manager.\nFinal status: Canceled.",
+    "reason": "The authentication failure is mentioned only as informational troubleshooting documentation. The actual pipeline execution was cancelled by the release manager, with no evidence of a supported technical failure category."
 }
 ]
