@@ -14,14 +14,19 @@ def analyze_log(log: str) -> dict:
             "could not find a version that satisfies the requirement",
             "unable to resolve package dependency",
             "is missing from the environment",
+            "unable to resolve dependency tree",
+            "no matching version found",
         ],
         "Authentication": [
             "authentication failed",
             "unauthorized access",
+            "unauthorized: authentication required",
             "access denied",
             "invalid token",
             "server rejected the supplied credentials",
             "access token has expired",
+            "denied: requested access to the resource is denied",
+            "401 unauthorized",
         ],
         "Network": [
             "connection timed out",
@@ -29,6 +34,9 @@ def analyze_log(log: str) -> dict:
             "network unreachable",
             "failed to establish a connection",
             "unable to reach the destination host",
+            "no such host",
+            "cannot connect to the docker daemon",
+            "econnrefused",
         ],
         "Build": [
             "build failed",
@@ -37,12 +45,21 @@ def analyze_log(log: str) -> dict:
             "build error",
             "compiler encountered an unexpected token",
             "unable to generate the application package",
+            "copy failed: file not found in build context",
+            "unknown instruction:",
+            "missing script:",
+            "error ts"
         ],
     }
 
+    generic_summaries = [
+    "build failed",
+    "compilation failed",
+    ]
+
     
     best_match = None
-    best_priority = (-1, -1, -1)
+    best_priority = (-1, -1, -1, -1)
 
     for line_number, line in enumerate(lines):
         line_lower = line.lower().strip()
@@ -65,7 +82,14 @@ def analyze_log(log: str) -> dict:
         for category, keywords in patterns.items():
             for keyword in keywords:
                 if keyword in line_lower:
-                    priority = (severity, line_number, len(keyword))
+                    diagnostic_score = 0 if keyword in generic_summaries else 1
+
+                    priority = (
+                    severity,
+                    diagnostic_score,
+                    line_number,
+                    len(keyword),
+                    )
 
                     if priority > best_priority:
                         best_priority = priority
