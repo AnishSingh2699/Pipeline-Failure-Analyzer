@@ -159,19 +159,25 @@ D:\Pipeline-Failure-Analyzer
 |
 +-- app/
 |   +-- __init__.py
-|   +-- main.py
 |   +-- analyzer.py
 |   +-- azure_devops.py
+|   +-- database.py
+|   +-- main.py
 |   +-- service.py
-|
+
 +-- tests/
 |   +-- __init__.py
 |   +-- test_analyzer.py
+|   +-- test_database.py
+|   +-- test_dataset.py
+|   +-- test_main.py
+|   +-- test_service.py
 |
 +-- pipeline.log
 +-- .gitignore
 +-- README.md
 +-- requirements.txt
++-- evaluate_dataset.py
 |
 +-- frontend/
     +-- .gitignore

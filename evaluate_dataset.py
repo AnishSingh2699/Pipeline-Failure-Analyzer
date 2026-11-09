@@ -69,6 +69,64 @@ for category, results in category_results.items():
     )
 
 
+print("\nClassification metrics:")
+
+categories = ["Dependency", "Authentication", "Network", "Build", "Unknown"]
+
+total_precision = 0
+total_recall = 0
+total_f1 = 0
+
+print(
+    f"{'Category':<18}"
+    f"{'Precision':<15}"
+    f"{'Recall':<15}"
+    f"{'F1-score':<15}"
+)
+
+for category in categories:
+
+    true_positive = confusion_matrix.get(category, {}).get(category, 0)
+
+    actual_total = sum(confusion_matrix.get(category, {}).values())
+
+    predicted_total = sum(
+        confusion_matrix.get(actual, {}).get(category, 0)
+        for actual in categories
+    )
+
+    precision = (
+        true_positive / predicted_total
+        if predicted_total > 0 else 0
+    )
+
+    recall = (
+        true_positive / actual_total
+        if actual_total > 0 else 0
+    )
+
+    f1_score = (
+        2 * precision * recall / (precision + recall)
+        if precision + recall > 0 else 0
+    )
+
+    total_precision += precision
+    total_recall += recall
+    total_f1 += f1_score
+
+    print(
+        f"{category:<18}"
+        f"{precision * 100:<15.2f}"
+        f"{recall * 100:<15.2f}"
+        f"{f1_score * 100:<15.2f}"
+    )
+
+print("\nMacro Average:")
+
+print(f"Precision: {(total_precision / len(categories)) * 100:.2f}%")
+print(f"Recall:    {(total_recall / len(categories)) * 100:.2f}%")
+print(f"F1-score:  {(total_f1 / len(categories)) * 100:.2f}%")
+
 print("\nConfusion matrix:")
 
 categories = ["Dependency", "Authentication", "Network", "Build", "Unknown"]

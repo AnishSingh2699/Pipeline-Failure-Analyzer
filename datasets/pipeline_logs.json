@@ -1,4 +1,3 @@
-
 [
   {
     "id": 1,
@@ -125,83 +124,203 @@
     "category": "Unknown",
     "log": "Note: The word unauthorized appears in this documentation example. No authentication request was made.\nPipeline completed successfully.",
     "reason": "The word unauthorized appears in informational text, not an actual authentication failure."
-},
-{
+  },
+  {
     "id": 22,
     "category": "Unknown",
     "log": "The test data includes the phrase unexpected token as an example for parser documentation.\nNo compilation or build step was executed.\nPipeline completed successfully.",
     "reason": "The phrase unexpected token appears in documentation, not an actual build failure."
-},
-{
+  },
+  {
     "id": 23,
     "category": "Authentication",
     "log": "Retry guidance: A previous attempt may have encountered a connection refused error.\nAuthentication failed: The deployment service rejected the supplied credentials.",
     "reason": "The actual failure is authentication-related, but an earlier informational line contains a network-related keyword."
-},
-{
+  },
+  {
     "id": 24,
     "category": "Network",
     "log": "Deployment documentation: Authentication failed errors may occur when credentials are invalid.\nConnection timed out while attempting to reach the deployment server.",
     "reason": "The authentication phrase appears in documentation, but the actual pipeline failure is a network timeout."
-},
-{
+  },
+  {
     "id": 25,
     "category": "Network",
     "log": "Installing application dependencies...\nERROR: No module named 'requests'.\nStarting deployment...\nERROR: Connection timed out while connecting to the deployment server.\nPipeline execution failed.",
     "reason": "The log contains both a dependency error and a network error. The deployment ultimately fails due to the network timeout."
-},
-{
+  },
+  {
     "id": 26,
     "category": "Dependency",
     "log": "Retry guidance: A previous connection timed out while contacting the package server.\nERROR: No module named 'cryptography'.\nPipeline execution failed.",
     "reason": "The network timeout is mentioned as an earlier retry event, but the actual failure is a missing Python dependency."
-},
-{
+  },
+  {
     "id": 27,
     "category": "Build",
     "log": "WARNING: Authentication failed during an earlier connectivity check. Credentials were refreshed successfully.\nStarting application build...\nERROR: Compilation failed due to an invalid source file.\nPipeline execution failed.",
     "reason": "The authentication issue was resolved during an earlier check. The actual pipeline failure is a compilation error."
-},
-{
+  },
+  {
     "id": 28,
     "category": "Authentication",
     "log": "WARNING: Unable to generate the application package during an optional documentation check. The check was skipped.\nStarting deployment...\nERROR: Authentication failed. The deployment service rejected the supplied credentials.\nPipeline execution failed.",
     "reason": "The optional documentation check was skipped and did not stop the pipeline. The actual deployment failure is authentication-related."
-},
-{
+  },
+  {
     "id": 29,
     "category": "Dependency",
     "log": "Starting pipeline execution...\nPreparing build environment...\nChecking Python dependencies...\nWARNING: An older package version is available.\nInstalling required packages...\nCollecting deployment-utils\nERROR: Could not find a version that satisfies the requirement deployment-utils==5.4.2\nERROR: No matching distribution found for deployment-utils==5.4.2\nBuild process terminated.\nPipeline execution failed.",
     "reason": "The pipeline fails while installing a required Python dependency because the specified package version cannot be found. The earlier package-version warning is unrelated."
-},
-{
+  },
+  {
     "id": 30,
     "category": "Authentication",
     "log": "Starting deployment pipeline...\nChecking required dependencies...\nAll required packages are already installed.\nDependency validation completed successfully.\nPreparing deployment credentials...\nWARNING: The stored service connection was last updated several months ago.\nConnecting to deployment service...\nERROR: Access token has expired.\nERROR: Authentication failed while accessing the deployment service.\nDeployment aborted.\nPipeline execution failed.",
     "reason": "Dependency validation completed successfully. The deployment failed because the access token had expired, causing authentication to fail."
-},
-{
+  },
+  {
     "id": 31,
     "category": "Network",
     "log": "Starting deployment pipeline...\nValidating deployment configuration...\nConfiguration validation completed successfully.\nChecking service credentials...\nAuthentication successful.\nConnecting to deployment endpoint...\nWARNING: The endpoint response is slower than usual.\nRetry attempt 1 of 3...\nRetry attempt 2 of 3...\nERROR: Connection refused by the deployment server.\nFailed to establish a connection after 3 attempts.\nDeployment aborted.\nPipeline execution failed.",
     "reason": "Configuration validation and authentication completed successfully. The deployment failed because the deployment server refused the network connection."
-},
-{
+  },
+  {
     "id": 32,
     "category": "Build",
     "log": "Starting CI pipeline...\nRestoring project dependencies...\nAll dependencies restored successfully.\nRunning source validation...\nSource validation completed successfully.\nStarting application compilation...\nWARNING: An optional optimization setting is not enabled.\nCompiling application modules...\nERROR: Compilation failed due to an unexpected token in DeploymentConfig.cs.\nCompiler encountered an unexpected token while processing the deployment configuration.\nBuild process terminated.\nPipeline execution failed.",
     "reason": "Dependency restoration and source validation succeeded. The pipeline failed during application compilation because the compiler encountered an unexpected token."
-},
-{
+  },
+  {
     "id": 33,
     "category": "Unknown",
     "log": "Starting pipeline execution...\nLoading pipeline configuration...\nConfiguration loaded successfully.\nChecking agent availability...\nAgent status: Online.\nPreparing execution workspace...\nWARNING: An optional diagnostic setting is disabled.\nWaiting for approval from the release manager...\nApproval request is still pending.\nPipeline execution was cancelled by the user.\nFinal status: Canceled.",
     "reason": "The pipeline was cancelled while waiting for manual approval. There is no evidence of a dependency, authentication, network, or build failure."
-},
-{
+  },
+  {
     "id": 34,
     "category": "Unknown",
     "log": "Starting pipeline execution...\nINFO: Troubleshooting reference: authentication failed errors can occur when deployment credentials expire.\nLoading release configuration...\nConfiguration loaded successfully.\nRunning deployment approval checks...\nWaiting for manual approval...\nPipeline execution was cancelled by the release manager.\nFinal status: Canceled.",
     "reason": "The authentication failure is mentioned only as informational troubleshooting documentation. The actual pipeline execution was cancelled by the release manager, with no evidence of a supported technical failure category."
-}
+  },
+  {
+    "id": 35,
+    "category": "Dependency",
+    "log": "Starting Docker image build...\nPreparing Python environment...\nInstalling application requirements...\nERROR: No matching distribution found for cryptography==99.0\nDocker build process exited with code 1.",
+    "reason": "The Docker build failed because the requested Python package version could not be found."
+  },
+  {
+    "id": 36,
+    "category": "Authentication",
+    "log": "Starting Docker image deployment...\nConnecting to private container registry...\nAuthenticating registry credentials...\nERROR: unauthorized: authentication required\nImage pull operation failed.",
+    "reason": "The private container registry rejected the authentication request."
+  },
+  {
+    "id": 37,
+    "category": "Network",
+    "log": "Starting Docker image build...\nPulling base image...\nResolving container registry hostname...\nERROR: lookup registry.example.com: no such host\nDocker image pull failed.",
+    "reason": "The container registry hostname could not be resolved."
+  },
+  {
+    "id": 38,
+    "category": "Build",
+    "log": "Starting Docker image build...\nLoading build context...\nProcessing Dockerfile instructions...\nERROR: COPY failed: file not found in build context\nDocker image creation terminated.",
+    "reason": "The Docker build failed because a file referenced by the COPY instruction was missing from the build context."
+  },
+  {
+    "id": 39,
+    "category": "Build",
+    "log": "Starting Docker build...\nLoading Dockerfile...\nProcessing build instructions...\nERROR: Dockerfile parse error: unknown instruction: EXPOSEE\nBuild process terminated with exit code 1.",
+    "reason": "The Dockerfile contains an invalid instruction, preventing the image from being built."
+  },
+  {
+    "id": 40,
+    "category": "Dependency",
+    "log": "Starting frontend dependency installation...\nnpm install\nnpm ERR! code ERESOLVE\nnpm ERR! ERESOLVE unable to resolve dependency tree\nnpm ERR! Conflicting peer dependency detected.\nInstallation failed.",
+    "reason": "npm could not resolve conflicting package dependencies."
+  },
+  {
+    "id": 41,
+    "category": "Build",
+    "log": "Starting frontend build...\nLoading package configuration...\nRunning npm run build...\nnpm ERR! Missing script: \"build\"\nnpm ERR! Available scripts are listed above.\nFrontend build failed.",
+    "reason": "The frontend build failed because the package configuration does not define the requested build script."
+  },
+  {
+    "id": 42,
+    "category": "Authentication",
+    "log": "Starting private package installation...\nConnecting to npm registry...\nnpm ERR! code E401\nnpm ERR! 401 Unauthorized - GET https://registry.npmjs.org/private-package\nPackage installation failed.",
+    "reason": "The npm registry rejected the request because the supplied credentials were not authorized."
+  },
+  {
+    "id": 43,
+    "category": "Network",
+    "log": "Starting dependency installation...\nConnecting to npm registry...\nnpm ERR! code ECONNREFUSED\nnpm ERR! FetchError: request failed, reason: connect ECONNREFUSED 104.16.0.0:443\nDependency installation failed.",
+    "reason": "The connection to the npm registry was refused."
+  },
+  {
+    "id": 44,
+    "category": "Dependency",
+    "log": "Starting package installation...\nResolving package versions...\nnpm ERR! code ETARGET\nnpm ERR! notarget No matching version found for example-package@99.99.99.\nPackage installation failed.",
+    "reason": "The requested package version is unavailable in the npm registry."
+  },
+  {
+    "id": 45,
+    "category": "Unknown",
+    "log": "Starting deployment...\nINFO: Authentication failed during the first attempt.\nINFO: Credentials refreshed successfully.\nINFO: Deployment completed successfully.\nFinal status: Succeeded.",
+    "reason": "The initial authentication attempt failed, but the credentials were refreshed and deployment completed successfully."
+  },
+  {
+    "id": 46,
+    "category": "Unknown",
+    "log": "Starting application build...\nINFO: Previous compilation failed during an earlier run.\nINFO: Source files were corrected.\nINFO: Compilation completed successfully.\nFinal status: Succeeded.",
+    "reason": "The compilation failure belongs to an earlier run. The current build completed successfully."
+  },
+  {
+    "id": 47,
+    "category": "Unknown",
+    "log": "Starting deployment...\nWARNING: Connection timed out while contacting the primary endpoint.\nINFO: Retrying through the backup endpoint.\nINFO: Connection established successfully.\nDeployment completed successfully.",
+    "reason": "The primary endpoint timed out, but the backup endpoint was reached successfully."
+  },
+  {
+    "id": 48,
+    "category": "Unknown",
+    "log": "Starting dependency validation...\nINFO: No matching distribution found for an optional package.\nINFO: Optional feature disabled.\nINFO: Required dependencies validated successfully.\nPipeline completed successfully.",
+    "reason": "The unavailable package was optional and did not prevent successful pipeline execution."
+  },
+  {
+    "id": 49,
+    "category": "Unknown",
+    "log": "Starting application build...\nWARNING: Build failed during an optional documentation generation step.\nINFO: Documentation generation skipped.\nINFO: Main application build completed successfully.\nFinal status: Succeeded.",
+    "reason": "The optional documentation step failed, but the main application build succeeded."
+  },
+  {
+    "id": 50,
+    "category": "Dependency",
+    "log": "Starting pipeline execution...\nERROR: No matching distribution found for example-package.\nERROR: Build failed.\nPipeline execution terminated.",
+    "reason": "The specific dependency resolution error provides more useful diagnostic evidence than the later generic build failure summary."
+  },
+  {
+    "id": 51,
+    "category": "Authentication",
+    "log": "Starting deployment...\nWARNING: Connection timed out during an earlier connectivity check.\nERROR: Authentication failed. Invalid deployment credentials.\nDeployment failed.",
+    "reason": "The network issue is only a warning. The genuine authentication error is the relevant failure evidence."
+  },
+  {
+    "id": 52,
+    "category": "Network",
+    "log": "Starting deployment...\nERROR: No module named 'deployment_utils'.\nChecking deployment endpoint...\nERROR: Connection timed out while contacting the deployment server.\nPipeline execution failed.",
+    "reason": "Both dependency and network errors are present, but the latest genuine error is the network timeout."
+  },
+  {
+    "id": 53,
+    "category": "Build",
+    "log": "Starting application compilation...\nINFO: Authentication failed during an earlier test, but credentials were refreshed.\nsrc/main.ts(12,5): error TS2322: Type 'string' is not assignable to type 'number'.\nCompilation failed.",
+    "reason": "The authentication issue is informational and the specific TypeScript compilation error is the relevant diagnostic."
+  },
+  {
+    "id": 54,
+    "category": "Unknown",
+    "log": "Starting pipeline execution...\nWARNING: Authentication failed during an optional connectivity check.\nWARNING: Build failed during an optional validation step.\nPipeline execution was cancelled by the user.\nFinal status: Canceled.",
+    "reason": "Only warnings and a cancellation are present. There is no confirmed technical failure from the supported categories."
+  }
 ]
