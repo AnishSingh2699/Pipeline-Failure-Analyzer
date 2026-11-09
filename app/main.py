@@ -1,9 +1,10 @@
 from fastapi import FastAPI, HTTPException
 import psycopg
 from fastapi.middleware.cors import CORSMiddleware
+from requests.exceptions import RequestException, Timeout
 
 
-from app.service import analyze_latest_run
+from app.service import analyze_latest_run, get_pipeline_overview
 from app.database import get_pipeline_history
 
 
@@ -42,4 +43,21 @@ def history():
         raise HTTPException(
             status_code=503,
             detail="Database is currently unavailable. Please try again later."
+        )
+
+@app.get("/pipelines")
+def pipelines():
+    try:
+        return get_pipeline_overview()
+
+    except Timeout:
+        raise HTTPException(
+            status_code=504,
+            detail="Azure DevOps request timed out. Please try again."
+        )
+
+    except RequestException:
+        raise HTTPException(
+            status_code=502,
+            detail="Unable to communicate with Azure DevOps. Check the connection or access permissions."
         )

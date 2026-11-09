@@ -127,3 +127,62 @@ def find_failure_log(logs):
             return content
 
     return None
+
+
+def get_all_pipelines():
+    url = f"https://dev.azure.com/{ORGANIZATION}/{PROJECT}/_apis/build/definitions"
+
+    params = {
+        "includeLatestBuilds": "true",
+        "$top": 100,
+        "api-version": "7.1"
+    }
+
+    pipelines = []
+
+    while True:
+        response = requests.get(
+            url,
+            headers=headers,
+            params=params,
+            timeout=REQUEST_TIMEOUT
+        )
+
+        response.raise_for_status()
+
+        data = response.json()
+
+        pipelines.extend(data["value"])
+
+        continuation_token = response.headers.get("x-ms-continuationtoken")
+
+        if not continuation_token:
+            break
+
+        params["continuationToken"] = continuation_token
+
+    return pipelines
+
+def format_pipeline_data(pipelines):
+    formatted_pipelines = []
+
+    for pipeline in pipelines:
+        latest_build = pipeline.get("latestBuild")
+
+        if latest_build:
+            latest_run = {
+                "run_id": latest_build["id"],
+                "run_name": latest_build["buildNumber"],
+                "status": latest_build["status"],
+                "result": latest_build.get("result")
+            }
+        else:
+            latest_run = None
+
+        formatted_pipelines.append({
+            "pipeline_id": pipeline["id"],
+            "pipeline_name": pipeline["name"],
+            "latest_run": latest_run
+        })
+
+    return formatted_pipelines

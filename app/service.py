@@ -3,6 +3,8 @@ from app.azure_devops import (
     get_run_logs,
     get_run_timeline,
     get_failed_task_content,
+    get_all_pipelines,
+    format_pipeline_data,
 )
 
 from app.analyzer import analyze_log
@@ -119,3 +121,8 @@ def analyze_latest_run():
         "run_name": run["name"],
         "analysis": analysis,
     }
+
+
+def get_pipeline_overview():
+    pipelines = get_all_pipelines()
+    return format_pipeline_data(pipelines)
