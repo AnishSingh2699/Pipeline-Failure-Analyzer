@@ -4,7 +4,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from requests.exceptions import RequestException, Timeout
 
 
-from app.service import analyze_latest_run, get_pipeline_overview
+from app.service import (
+    analyze_latest_run,
+    analyze_selected_run,
+    get_pipeline_overview
+)
 from app.database import get_pipeline_history
 
 
@@ -60,4 +64,15 @@ def pipelines():
         raise HTTPException(
             status_code=502,
             detail="Unable to communicate with Azure DevOps. Check the connection or access permissions."
+        )
+
+@app.get("/analyze/{pipeline_id}/{run_id}")
+def analyze_selected(pipeline_id: int, run_id: int):
+    try:
+        return analyze_selected_run(pipeline_id, run_id)
+
+    except psycopg.Error:
+        raise HTTPException(
+            status_code=503,
+            detail="Database is currently unavailable. Please try again later."
         )

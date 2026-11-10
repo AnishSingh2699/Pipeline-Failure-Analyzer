@@ -1,7 +1,6 @@
 from unittest.mock import Mock, patch
 
-from app.azure_devops import get_all_pipelines
-
+from app.azure_devops import get_all_pipelines, get_pipeline_run
 
 def test_get_all_pipelines_handles_pagination():
 
@@ -44,3 +43,32 @@ def test_get_all_pipelines_handles_pagination():
 
     assert "continuationToken" not in request_params[0]
     assert request_params[1]["continuationToken"] == "next-page-token"
+
+@patch("app.azure_devops.requests.get")
+def test_get_pipeline_run(mock_get):
+
+    mock_response = Mock()
+
+    mock_response.json.return_value = {
+        "id": 15,
+        "name": "Pipeline-A",
+        "state": "completed",
+        "result": "failed"
+    }
+
+    mock_get.return_value = mock_response
+
+    result = get_pipeline_run(2, 15)
+
+    assert result == {
+        "id": 15,
+        "name": "Pipeline-A",
+        "state": "completed",
+        "result": "failed"
+    }
+
+    mock_get.assert_called_once()
+
+    called_url = mock_get.call_args[0][0]
+
+    assert "/_apis/pipelines/2/runs/15" in called_url

@@ -5,6 +5,7 @@ from app.azure_devops import (
     get_failed_task_content,
     get_all_pipelines,
     format_pipeline_data,
+    get_pipeline_run,
 )
 
 from app.analyzer import analyze_log
@@ -121,6 +122,113 @@ def analyze_latest_run():
         "run_name": run["name"],
         "analysis": analysis,
     }
+
+
+
+def analyze_selected_run(pipeline_id, run_id):
+    try:
+        run = get_pipeline_run(pipeline_id, run_id)
+
+    except Timeout:
+        return {
+            "status": "Error",
+            "message": "Azure DevOps request timed out. Please try again."
+        }
+
+    except RequestException:
+        return {
+            "status": "Error",
+            "message": "Unable to communicate with Azure DevOps. Check the connection or access permissions."
+        }
+
+    if run["result"] != "failed":
+        return {
+            "status": "Not Failed",
+            "message": "The selected pipeline run has not failed."
+        }
+
+    try:
+        timeline = get_run_timeline(run_id)
+        logs = get_run_logs(run_id, pipeline_id)
+        failure_log = get_failed_task_content(timeline, logs)
+
+    except Timeout:
+        return {
+            "status": "Error",
+            "message": "Azure DevOps request timed out. Please try again."
+        }
+
+    except RequestException:
+        return {
+            "status": "Error",
+            "message": "Unable to communicate with Azure DevOps. Check the connection or access permissions."
+        }
+
+    if failure_log is None:
+        return {
+            "status": "Failed",
+            "message": "Pipeline failed, but no failure log was found."
+        }
+
+    analysis = analyze_log(failure_log)
+
+    connection = get_connection()
+    cursor = None
+
+    try:
+        cursor = connection.cursor()
+
+        cursor.execute(
+            """
+            INSERT INTO pipeline_runs (
+                run_id,
+                run_name,
+                status,
+                category,
+                matched_pattern,
+                evidence,
+                analyzed_at
+            )
+            VALUES (
+                %s,
+                %s,
+                %s,
+                %s,
+                %s,
+                %s,
+                CURRENT_TIMESTAMP
+            )
+            """,
+            (
+                run["id"],
+                run["name"],
+                "Failed",
+                analysis["category"],
+                analysis["matched_pattern"],
+                analysis["evidence"],
+            )
+        )
+
+        connection.commit()
+
+    except Exception:
+        connection.rollback()
+        raise
+
+    finally:
+        if cursor is not None:
+            cursor.close()
+
+        connection.close()
+
+    return {
+        "status": "Failed",
+        "run_id": run["id"],
+        "run_name": run["name"],
+        "analysis": analysis,
+    }
+
+    
 
 
 def get_pipeline_overview():

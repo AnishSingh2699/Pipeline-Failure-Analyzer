@@ -68,3 +68,40 @@ def test_pipelines_returns_502_when_azure_devops_request_fails():
 
     assert response.status_code == 502
     assert response.json()["detail"] == "Unable to communicate with Azure DevOps. Check the connection or access permissions."
+
+def test_analyze_selected_run_returns_200():
+
+    analysis_data = {
+        "status": "Failed",
+        "run_id": 15,
+        "run_name": "Pipeline-Build-15",
+        "analysis": {
+            "category": "Dependency",
+            "matched_pattern": "no module named",
+            "evidence": "No module named requests"
+        }
+    }
+
+    with patch(
+        "app.main.analyze_selected_run",
+        return_value=analysis_data
+    ) as mock_analyze:
+
+        response = client.get("/analyze/2/15")
+
+    assert response.status_code == 200
+    assert response.json() == analysis_data
+
+    mock_analyze.assert_called_once_with(2, 15)
+
+def test_analyze_selected_run_returns_503_when_database_fails():
+
+    with patch(
+        "app.main.analyze_selected_run",
+        side_effect=psycopg.OperationalError("Database unavailable")
+    ):
+        response = client.get("/analyze/2/15")
+
+    assert response.status_code == 503
+    assert response.json()["detail"] == "Database is currently unavailable. Please try again later."
+

@@ -2,17 +2,17 @@
 
 ## Azure DevOps Pipeline Failure Analyzer — Project Handoff / Status
 
-**Last updated:** 2026-11-09  
+**Last updated:** 2026-11-10  
 **Owner:** Anish Singh  
 **Project path:** `D:\Pipeline-Failure-Analyzer`  
 **GitHub:**  
 `https://github.com/AnishSingh2699/Pipeline-Failure-Analyzer.git`
 
-------------------------------------------------------------------------
+---
 
 ## 1. Purpose of this file
 
-This file is a handoff/context document for continuing the **Azure DevOps Pipeline Failure Analyzer** project in a new ChatGPT conversation if the original project chat becomes unavailable, paused, or limited.
+This file is a handoff/context document for continuing the **Azure DevOps Pipeline Failure Analyzer** project in a new ChatGPT conversation.
 
 When continuing from this file:
 
@@ -21,11 +21,13 @@ When continuing from this file:
 - Explain new concepts incrementally.
 - The user is learning Python and PostgreSQL from a beginner level.
 - The user prefers practical, direct explanations and wants to understand the code rather than blindly copy/paste it.
-- For Python explanations, **do not compare Python to Java or C++**. The user explicitly finds those comparisons overwhelming.
-- Do not unnecessarily polish/restructure working code when the current task is a new feature.
+- For Python explanations, **do not compare Python to Java or C++**.
+- Do not unnecessarily polish or restructure working code when the current task is a new feature.
 - Keep postponed improvements as backlog items rather than derailing the current milestone.
 
-------------------------------------------------------------------------
+**Current priority:** Continue development. Detailed viva preparation and deeper explanations of the complete implementation can happen closer to the December report/presentation period.
+
+---
 
 ## 2. Project / academic context
 
@@ -41,21 +43,29 @@ Original motivation:
 
 The project is intended to be a genuine development project, not just documentation.
 
-The user wants:
+The intended features are:
 
-- Azure DevOps integration
-- Python/FastAPI backend
-- Rule-based failure analysis as a baseline
-- React frontend
-- PostgreSQL database
-- Historical analysis storage
-- Later, a more intelligent analysis layer
-- Realistic / enterprise-like Azure DevOps pipeline logs for the official demonstration
-- A project simple enough that the user can understand and defend every component in a viva
+- Azure DevOps integration.
+- Python/FastAPI backend.
+- Rule-based failure analysis as a baseline.
+- React frontend.
+- PostgreSQL database.
+- Historical analysis storage.
+- Multi-pipeline support.
+- Selected pipeline/run analysis.
+- Later, a more intelligent analysis layer.
+- Realistic enterprise-like Azure DevOps pipeline logs for the official demonstration.
 
-The user does **not** want an unnecessarily high-end AI system.
+The user does not want an unnecessarily high-end AI system.
 
-------------------------------------------------------------------------
+### Academic timeline
+
+- Mid-semester report submission window: December 2–11, 2026.
+- Proposal presentation/viva went well.
+- Examiner described the work as good.
+- Current priority is implementation before report preparation.
+
+---
 
 ## 3. Academic requirements learned so far
 
@@ -66,16 +76,15 @@ The BITS dissertation documents reviewed during September 2026 indicate:
 - The mid-semester evaluation occurs after approximately 8 weeks.
 - The final evaluation occurs after approximately 16 weeks.
 - Supervisor interaction, presentation, viva, report quality, technical content, creative/rational thinking, and ability to discuss alternatives/benefits/limitations matter.
-- The project should therefore produce measurable technical evidence as development progresses.
 
 There was an administrative inconsistency in the supplied BITS instructions concerning the number of examiners:
 
-- Immediate outline instructions mentioned **1 Wipro supervisor + 1 Wipro examiner**.
-- Other mid/final instructions referred to **two examiners**.
+- Immediate outline instructions mentioned 1 Wipro supervisor + 1 Wipro examiner.
+- Other mid/final instructions referred to two examiners.
 
-This did **not** change the technical project roadmap.
+This did not change the technical project roadmap.
 
-------------------------------------------------------------------------
+---
 
 ## 4. Current high-level architecture
 
@@ -85,7 +94,7 @@ Current architecture:
 Azure DevOps
      |
      v
-Pipeline Run
+Pipeline Definitions / Runs
      |
      v
 Azure DevOps REST API
@@ -93,36 +102,30 @@ Azure DevOps REST API
      v
 Python / FastAPI Backend
      |
-     v
-Log Analyzer
+     +------> Pipeline Overview
      |
-     v
-React Frontend
+     +------> Selected Run Retrieval
+                  |
+                  v
+              Timeline / Logs
+                  |
+                  v
+              Log Analyzer
+                  |
+                  +------> PostgreSQL
+                  |          |
+                  |          v
+                  |       History
+                  |
+                  v
+              React Frontend
 ```
 
-Target architecture after PostgreSQL:
+The multi-pipeline backend now supports retrieving pipeline metadata and analyzing a selected pipeline run.
 
-```text
-Azure DevOps
-     |
-     v
-FastAPI
-     |
-     v
-Analyzer
-     |
-     +------> PostgreSQL
-     |          |
-     |          v
-     |       History
-     |
-     v
-React Dashboard
-```
+The React dashboard has not yet been updated to use the new multi-pipeline endpoints.
 
-The multi-pipeline extension is now being developed. The intended dashboard will show multiple pipelines and their latest run information, with detailed analysis performed only when a user selects a particular failed run.
-
-------------------------------------------------------------------------
+---
 
 ## 5. Current local environment
 
@@ -205,7 +208,19 @@ The project uses a Python virtual environment:
 
 The user generally works from PowerShell in the project directory.
 
-------------------------------------------------------------------------
+### Running the backend
+
+```powershell
+uvicorn app.main:app --reload
+```
+
+Swagger UI:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+---
 
 ## 6. Git / GitHub status
 
@@ -228,7 +243,7 @@ Name: Anish Singh
 Email: anishs2699@gmail.com
 ```
 
-Important historical commits:
+Important historical commits include:
 
 ```text
 5c4a50d Initial project structure
@@ -244,15 +259,53 @@ ee0746a Added FastAPI backend and React frontend
 a8f90de Optimize pipeline failure log retrieval
 ```
 
-Later evaluation and analyzer improvements were also committed.
+Later analyzer and evaluation improvements were also committed.
 
-Latest confirmed pushed commit before the current multi-pipeline work:
+### Latest confirmed Git checkpoint
 
 ```text
-42c66dc Expand evaluation dataset and add classification metrics
+Commit: a3f14a8
+Message: Add multi-pipeline overview endpoint and tests
+Branch: main
+Remote: origin/main
 ```
 
-The current multi-pipeline overview changes have not yet been committed.
+This is the latest confirmed pushed commit before the selected-run analysis changes.
+
+### Current uncommitted work
+
+The following selected-run analysis work has been implemented and tested after the latest confirmed commit:
+
+- Dynamic pipeline ID support in Azure DevOps retrieval functions.
+- Specific pipeline run retrieval.
+- Selected-run analysis service.
+- New FastAPI endpoint.
+- Additional service tests.
+- Additional API tests.
+
+`PROJECT_STATUS.md` is also being updated to document this work.
+
+**The selected-run analysis milestone has not yet been committed.**
+
+Check the actual working tree before staging or committing:
+
+```powershell
+git status
+```
+
+The current expected changed areas include:
+
+```text
+app/azure_devops.py
+app/service.py
+app/main.py
+tests/test_azure_devops.py
+tests/test_service.py
+tests/test_main.py
+PROJECT_STATUS.md
+```
+
+Do not assume the list is exact; verify using `git status`.
 
 `.gitignore` includes at least:
 
@@ -267,9 +320,7 @@ frontend/node_modules/
 frontend/dist/
 ```
 
-Windows Git has previously produced harmless LF/CRLF warnings for some frontend files.
-
-------------------------------------------------------------------------
+---
 
 ## 7. Azure DevOps environment
 
@@ -291,11 +342,11 @@ Original pipeline ID:
 1
 ```
 
-The project is currently connected to Azure DevOps through REST API calls.
+The project is connected to Azure DevOps through REST API calls.
 
-The current PAT is stored in the terminal environment and has **not** been pasted into ChatGPT.
+The current PAT is stored in the terminal environment and has not been pasted into ChatGPT.
 
-Current environment variable:
+Environment variable:
 
 ```text
 AZDO_PAT
@@ -321,9 +372,9 @@ Do NOT ask the user to paste the PAT.
 
 If the terminal is closed, the session-level environment variable disappears.
 
-The current PAT was created with Build read-only scope. The latest known expiry is January 19, 2027.
+The latest known PAT expiry is January 19, 2027, with Build read-only scope.
 
-------------------------------------------------------------------------
+---
 
 ## 8. Authentication implementation
 
@@ -341,7 +392,7 @@ headers = {
 }
 ```
 
-Important concepts already explained to the user:
+Important concepts already explained:
 
 - `f":{pat}"` creates a string like `:PAT`.
 - Azure DevOps uses the PAT as the password portion of Basic Authentication.
@@ -350,19 +401,19 @@ Important concepts already explained to the user:
 - `.decode()` converts the encoded bytes back into a string.
 - `headers` is a Python dictionary containing the HTTP Authorization header.
 - `requests.get(url, headers=headers)` sends that header.
-- Base64 is **encoding, not encryption**.
+- Base64 is encoding, not encryption.
 
 Supervisor-level explanation:
 
 > We're authenticating to Azure DevOps using a Personal Access Token. We take the PAT from the environment variable, prepend a colon because Azure DevOps uses the PAT as the password portion of Basic Authentication, encode the resulting `:PAT` string using Base64, and then send it in the HTTP Authorization header with the Basic authentication scheme.
 
-------------------------------------------------------------------------
+---
 
 ## 9. Current Python analyzer
 
 ### `app/analyzer.py`
 
-The analyzer is intentionally a **rule-based baseline**.
+The analyzer is intentionally a rule-based baseline.
 
 Current categories:
 
@@ -416,68 +467,107 @@ generic_summaries = [
 
 Specific diagnostic matches are preferred over generic summaries when severity is equal.
 
-Regression tests cover TypeScript and npm examples where a concrete diagnostic should win over a generic build summary.
-
 This remains a deliberately simple heuristic, not general semantic understanding of logs.
-
-The user understands the following Python concepts:
-
-- `splitlines()`
-- Dictionaries
-- Nested loops
-- `.lower()`
-- Substring matching with `in`
-- `return`
-- `None`
-- Function parameters and return values
 
 Do not unnecessarily rewrite the analyzer while working on multi-pipeline support.
 
-------------------------------------------------------------------------
+---
 
 ## 10. Azure DevOps integration
 
 ### `app/azure_devops.py`
 
-The original Azure DevOps integration includes:
+The Azure DevOps integration includes:
 
-- `get_latest_run()` — retrieves the latest run for the original fixed pipeline ID `1`.
-- `get_run_logs(run_id)` — retrieves log metadata for the run.
+- `get_latest_run(pipeline_id=PIPELINE_ID)` — retrieves the latest run for a specified pipeline. The default remains the original pipeline ID 1.
+- `get_pipeline_run(pipeline_id, run_id)` — retrieves a specific run from a selected pipeline.
+- `get_run_logs(run_id, pipeline_id=PIPELINE_ID)` — retrieves log metadata for a run belonging to a specified pipeline.
 - `get_run_timeline(build_id)` — calls the Azure DevOps Build Timeline API and returns timeline records.
 - `get_failed_task_log(timeline)` — finds a failed task and returns its log ID.
 - `get_log_content(log)` — obtains a signed content URL and downloads the log text.
 - `get_failed_task_content(timeline, logs)` — matches the failed task's log ID to the returned log metadata and downloads that log.
 - `find_failure_log(logs)` — old sequential-search implementation retained temporarily as a reference; the current service does not call it.
 
+### Dynamic pipeline ID support
+
+The original Azure DevOps retrieval functions used a fixed `PIPELINE_ID`.
+
+They have now been updated to accept a pipeline ID while preserving backwards compatibility.
+
+Current signatures:
+
+```python
+def get_latest_run(pipeline_id=PIPELINE_ID):
+```
+
+```python
+def get_run_logs(run_id, pipeline_id=PIPELINE_ID):
+```
+
+This means existing calls such as:
+
+```python
+get_latest_run()
+get_run_logs(run_id)
+```
+
+continue to work using pipeline ID 1.
+
+New calls can specify a different pipeline:
+
+```python
+get_latest_run(2)
+get_run_logs(15, 2)
+```
+
+### Specific run retrieval
+
+A new function was added:
+
+```python
+def get_pipeline_run(pipeline_id, run_id):
+    url = (
+        f"https://dev.azure.com/{ORGANIZATION}/{PROJECT}"
+        f"/_apis/pipelines/{pipeline_id}/runs/{run_id}"
+        f"?api-version=7.1"
+    )
+
+    response = requests.get(
+        url,
+        headers=headers,
+        timeout=REQUEST_TIMEOUT
+    )
+
+    response.raise_for_status()
+
+    return response.json()
+```
+
+This retrieves the exact run selected by the user.
+
+The selected-run service uses the returned run details to determine whether analysis should proceed.
+
 ### Timeline-based log retrieval optimization (completed 2026-10-20)
 
-Previously, `find_failure_log()` downloaded logs one by one until it found one containing `##[error]`. Each log needed two HTTP requests: one to get signed-content metadata and another to download the log. This led to roughly 21.29 seconds for one observed failed run.
+Previously, `find_failure_log()` downloaded logs one by one until it found one containing `##[error]`. Each log needed two HTTP requests: one to get signed-content metadata and another to download the log.
 
-The current flow uses the timeline to identify the failed task first. In the test run, the timeline identified the task `Simulate authentication failure`, with `result: failed`, `errorCount: 1`, and log ID `7`. The service then downloads that log only.
-
-Observed comparison (timings vary with network/API response time):
+Observed timings:
 
 ```text
 Before: 21.29 seconds
 After:   3.36 seconds
-Improvement: approximately 84% less elapsed time (about 6.3x faster)
+Improvement: approximately 84% less elapsed time
 ```
 
-The user tested the frontend again and confirmed the analysis completed in about 3 seconds, showing the Authentication category and the correct evidence line:
-
-```text
-2026-09-25T10:12:12.8136806Z ERROR: Authentication failed while accessing the deployment service.
-```
-
-The timeline-based flow is working and committed.
+The current flow uses the timeline to identify the failed task first, then downloads only its log.
 
 The old `find_failure_log()` function is currently unused by the service and can be removed later after confirming it is not used elsewhere.
 
-Concurrency was tried and reverted because it was slower in the observed test. Check for an unused `ThreadPoolExecutor` import in `app/azure_devops.py` and remove it if it is still present.
+Concurrency was tried and reverted because it was slower in the observed test.
 
-### Multi-pipeline retrieval (started 2026-11-09)
+### Multi-pipeline retrieval
 
-New functions have now been added:
+New functions:
 
 ```python
 get_all_pipelines()
@@ -498,11 +588,11 @@ $top=100
 api-version=7.1
 ```
 
-The function retrieves pipeline definitions, requests their latest build information, and handles pagination through the `x-ms-continuationtoken` response header.
+It handles pagination using the `x-ms-continuationtoken` response header.
 
-The function continues requesting pages until no continuation token is returned.
+`format_pipeline_data()` converts the raw Azure DevOps response into a smaller structure.
 
-`format_pipeline_data()` converts the raw Azure DevOps response into a smaller structure:
+Example:
 
 ```json
 [
@@ -519,43 +609,48 @@ The function continues requesting pages until no continuation token is returned.
 ]
 ```
 
-If a pipeline has no runs, its `latest_run` value is `null`.
+If a pipeline has no runs, `latest_run` is `null`.
 
-If a run is in progress and has no result yet, its result is `null`.
+If a run is in progress, its result may be `null`.
 
 Important distinction:
 
 - `status` describes the execution state, such as `completed` or `inProgress`.
 - `result` describes the outcome, such as `succeeded`, `failed`, `canceled`, or `partiallySucceeded`.
 
-The real Azure DevOps project currently contains only one pipeline, so real multi-page retrieval has not yet been observed. Pagination is covered by a mocked automated test.
+Pagination has been tested with mocked responses. The real Azure DevOps project currently contains only one pipeline, so real multi-page retrieval has not yet been observed.
 
-------------------------------------------------------------------------
+---
 
 ## 11. Current service layer
 
 ### `app/service.py`
 
-The existing failed-run flow in `analyze_latest_run()`:
+Two analysis paths now exist.
 
-1. Get the latest run with `get_latest_run()`.
-2. If the run did not fail, return the successful-run response without downloading logs.
-3. For a failed run, fetch its timeline with `get_run_timeline(run["id"])`.
-4. Fetch the log metadata list with `get_run_logs(run["id"])`.
-5. Call `get_failed_task_content(timeline, logs)` to retrieve only the log associated with the first failed task.
-6. Pass the retrieved log text to `analyze_log()`.
-7. Save the analysis to PostgreSQL table `pipeline_runs`.
-8. Return the run details and analysis to the frontend.
+### Existing latest-run analysis
 
-Temporary `time.perf_counter()` instrumentation and timing prints have been removed from both `app/service.py` and `app/azure_devops.py`.
+```python
+analyze_latest_run()
+```
 
-The working optimization should not be replaced with the old `find_failure_log(logs)` call; doing so would download logs sequentially again and undo the performance improvement.
+The existing flow remains unchanged:
 
-The user has confirmed that the frontend still displays the correct Authentication category and evidence after this change.
+1. Call `get_latest_run()`.
+2. If no run exists, return the appropriate response.
+3. If the latest run did not fail, return the success response without downloading logs.
+4. For a failed run, fetch its timeline.
+5. Fetch its log metadata.
+6. Retrieve the failed task's log using `get_failed_task_content()`.
+7. Pass the log text to `analyze_log()`.
+8. Save the result to PostgreSQL.
+9. Return the run details and analysis.
 
-### New pipeline overview service (2026-11-09)
+The existing `/analyze` endpoint continues to use this function.
 
-A new function was added:
+### Pipeline overview service
+
+A new wrapper:
 
 ```python
 get_pipeline_overview()
@@ -573,13 +668,77 @@ format_pipeline_data()
 Formatted pipeline overview
 ```
 
-The existing `analyze_latest_run()` function remains unchanged.
+This retrieves metadata only. It does not download logs or analyze failures.
 
-The pipeline overview service currently retrieves metadata only. It does not download logs, analyze failures, or write to PostgreSQL.
+### Selected-run analysis
 
-Dynamic analysis of a selected pipeline/run is a later development stage.
+A new service function has been added:
 
-------------------------------------------------------------------------
+```python
+analyze_selected_run(pipeline_id, run_id)
+```
+
+Its flow:
+
+```text
+Selected pipeline_id + run_id
+             |
+             v
+       get_pipeline_run()
+             |
+             v
+       Check run result
+             |
+       Is it failed?
+          /       \
+        No         Yes
+        |           |
+        v           v
+   Return       Retrieve timeline
+   Not Failed        |
+                     v
+                Retrieve logs
+                     |
+                     v
+             Extract failed task log
+                     |
+                     v
+                 analyze_log()
+                     |
+                     v
+              Save to PostgreSQL
+                     |
+                     v
+              Return analysis
+```
+
+The function handles:
+
+- Azure DevOps timeouts.
+- Other Azure DevOps request failures.
+- Runs that have not failed.
+- Failed runs without a retrievable failure log.
+- Database insertion.
+- Transaction rollback on database errors.
+- Cursor and connection cleanup.
+
+For selected runs, the log retrieval call is:
+
+```python
+logs = get_run_logs(run_id, pipeline_id)
+```
+
+The timeline call remains:
+
+```python
+timeline = get_run_timeline(run_id)
+```
+
+The selected-run service currently uses the existing database insert structure.
+
+**Important database limitation:** The database does not yet store the selected `pipeline_id` or `pipeline_name`. That is the next database milestone.
+
+---
 
 ## 12. Current FastAPI backend
 
@@ -587,59 +746,112 @@ Dynamic analysis of a selected pipeline/run is a later development stage.
 
 The backend uses FastAPI and CORS configuration for the React frontend.
 
-Existing endpoints:
+Current endpoints:
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/` | API health/message |
+| GET | `/analyze` | Analyze the latest run of the original pipeline |
+| GET | `/analyze/{pipeline_id}/{run_id}` | Analyze a specific selected pipeline run |
+| GET | `/history` | Retrieve analysis history |
+| GET | `/pipelines` | Retrieve pipeline overview |
+
+### Selected-run endpoint
+
+Added:
 
 ```text
-GET /
-GET /analyze
-GET /history
+GET /analyze/{pipeline_id}/{run_id}
 ```
 
-A new endpoint was added on 2026-11-09:
-
-```text
-GET /pipelines
-```
-
-It calls:
+Implementation:
 
 ```python
-get_pipeline_overview()
+@app.get("/analyze/{pipeline_id}/{run_id}")
+def analyze_selected(pipeline_id: int, run_id: int):
+    try:
+        return analyze_selected_run(pipeline_id, run_id)
+
+    except psycopg.Error:
+        raise HTTPException(
+            status_code=503,
+            detail="Database is currently unavailable. Please try again later."
+        )
 ```
 
-The new endpoint handles Azure DevOps request failures:
+This endpoint accepts integer path parameters and calls the selected-run service function.
+
+Example:
+
+```text
+GET /analyze/1/8
+```
+
+The existing `/analyze` endpoint remains unchanged.
+
+### Error handling
+
+The endpoints handle relevant failures:
 
 | Condition | HTTP response |
 |---|---:|
-| Successful retrieval | 200 |
-| Azure DevOps request timeout | 504 |
-| Other Azure DevOps request failure | 502 |
+| Successful request | 200 |
+| Azure DevOps timeout on `/pipelines` | 504 |
+| Other Azure DevOps request failure on `/pipelines` | 502 |
+| Database failure on database-backed endpoints | 503 |
+| Invalid path parameter types | 422 |
 
-The existing `/analyze` and `/history` endpoints remain in place.
+The selected-run service returns structured error results for Azure DevOps failures. Database exceptions are handled by the FastAPI endpoint.
 
-Database errors on the existing database-backed endpoints return HTTP 503 with the message:
+### Swagger UI
 
-```text
-Database is currently unavailable. Please try again later.
-```
+FastAPI automatically generates interactive API documentation.
 
-Run the backend with:
-
-```powershell
-uvicorn app.main:app --reload
-```
-
-FastAPI's automatically generated Swagger UI is available at:
+URL:
 
 ```text
 http://127.0.0.1:8000/docs
 ```
 
-Swagger UI allows endpoints to be inspected and tested through a browser without manually constructing HTTP requests.
+The user has tested both:
 
-The `/pipelines` endpoint was manually tested through Swagger UI on November 9, 2026. It returned HTTP 200 and the expected pipeline metadata.
+- `GET /pipelines`
+- `GET /analyze/{pipeline_id}/{run_id}`
 
-------------------------------------------------------------------------
+The user particularly likes Swagger UI and finds it useful for manually testing endpoints without constructing HTTP requests.
+
+### Real selected-run verification — November 10, 2026
+
+The user tested:
+
+```text
+GET /analyze/1/8
+```
+
+Swagger returned:
+
+```text
+HTTP 200
+```
+
+Response:
+
+```json
+{
+  "status": "Failed",
+  "run_id": 8,
+  "run_name": "20261029.1",
+  "analysis": {
+    "category": "Authentication",
+    "matched_pattern": "authentication failed",
+    "evidence": "2026-10-29T03:51:47.7890436Z ERROR: Authentication failed while accessing the deployment service."
+  }
+}
+```
+
+This confirms that the new selected-run endpoint works against the actual Azure DevOps project, not only mocked tests.
+
+---
 
 ## 13. React frontend
 
@@ -655,21 +867,6 @@ main.jsx
 <App />
 ```
 
-### `frontend/src/main.jsx`
-
-```jsx
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import './index.css'
-import App from './App.jsx'
-
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
-```
-
 The user has learned the basic React concepts used here:
 
 - Component
@@ -683,31 +880,24 @@ The user has learned the basic React concepts used here:
 - Loading/error/success states
 - HMR
 
-------------------------------------------------------------------------
+The frontend has not yet been modified to consume the new multi-pipeline or selected-run endpoints.
+
+---
 
 ## 14. Current frontend behavior
 
-`frontend/src/App.jsx` currently has these states:
-
-1. Loading
-2. Error
-3. Success
-4. Failure / waiting
-
-The application calls:
+`frontend/src/App.jsx` currently calls:
 
 ```text
 http://127.0.0.1:8000/analyze
 http://127.0.0.1:8000/history
 ```
 
-The dashboard includes the pipeline analysis view and a history section backed by the FastAPI `/history` endpoint and PostgreSQL.
+The dashboard includes the pipeline analysis view and a history section backed by FastAPI and PostgreSQL.
 
-The history UI has already been implemented and committed; it is not a pending task.
+The history UI is already implemented.
 
-The user specifically liked the loading state replacing the result area while Azure DevOps is being queried.
-
-Current intended behavior:
+Current behavior:
 
 ```text
 User clicks ANALYZE AGAIN
@@ -725,34 +915,22 @@ response
 success OR failure OR error
 ```
 
-A previous bug occurred where the success response caused the failure UI to access:
+A previous bug where success responses tried to access `analysis.analysis.category` was fixed by giving success its own conditional branch.
 
-```text
-analysis.analysis.category
-```
+### Planned frontend multi-pipeline behavior
 
-even though successful responses do not have `analysis`.
+The future dashboard should:
 
-That was fixed by giving success its own conditional branch.
+1. Retrieve pipeline overview from `/pipelines`.
+2. Display pipeline names and latest run statuses.
+3. Allow the user to select a failed run.
+4. Call `/analyze/{pipeline_id}/{run_id}` for that selection.
+5. Display the returned analysis.
+6. Continue displaying historical analysis.
 
-Current failure UI has successfully displayed:
+Do not start this frontend work until the database migration stage is ready.
 
-```text
-LATEST PIPELINE
-20260925.2
-Failed
-
-FAILURE CATEGORY
-AUTHENTICATION
-authentication failed
-
-EVIDENCE
-2026-09-25T10:12:12.8136806Z ERROR: Authentication failed while accessing the deployment service.
-
-ANALYZE AGAIN
-```
-
-------------------------------------------------------------------------
+---
 
 ## 15. Current frontend styling status
 
@@ -783,11 +961,9 @@ There is old unused starter CSS such as:
 
 This is not currently a problem because the JSX no longer renders those elements.
 
-**Do not spend time polishing/removing this CSS during backend multi-pipeline work unless necessary.**
+Do not spend time polishing/removing this CSS during backend multi-pipeline work unless necessary.
 
-Success styling was intentionally deferred.
-
-------------------------------------------------------------------------
+---
 
 ## 16. Azure DevOps test pipelines
 
@@ -812,7 +988,7 @@ steps:
   displayName: 'Simulate authentication failure'
 ```
 
-The analyzer correctly classified it as:
+Correct category:
 
 ```text
 Authentication
@@ -827,7 +1003,7 @@ Authentication
   displayName: 'Simulate network failure'
 ```
 
-The analyzer correctly classified it as:
+Correct category:
 
 ```text
 Network
@@ -841,7 +1017,7 @@ Network
   displayName: 'Simulate successful pipeline'
 ```
 
-The API returned:
+Expected API response:
 
 ```json
 {
@@ -850,41 +1026,56 @@ The API returned:
 }
 ```
 
-------------------------------------------------------------------------
+---
 
-## 17. Performance optimization (completed 2026-10-20)
+## 17. Performance optimization
 
-The initial failure-analysis path took about 21.29 seconds in one measured run because it downloaded several logs sequentially. Each log required two HTTP requests to retrieve its content.
+Completed October 20, 2026.
 
-The user inspected Azure DevOps timeline records and confirmed that the timeline identifies failed tasks, including their log IDs. The service was updated to use this timeline and retrieve only the log for the first failed task.
+The initial failure-analysis path took about 21.29 seconds in one measured run because it downloaded logs sequentially.
 
-Observed result:
+The current flow uses the timeline to identify the failed task and downloads only that task's log.
+
+Observed comparison:
 
 ```text
 Before optimization: 21.29 seconds
 After optimization:   3.36 seconds
-After cleanup test:   about 3 seconds
+Improvement: approximately 84%
 ```
 
-This is an observed improvement of approximately 84% for that test, not a guaranteed fixed runtime. Azure DevOps/network response times vary.
+This is an observed improvement, not a guaranteed fixed runtime. Azure DevOps and network response times vary.
 
-The correct Authentication classification and evidence were verified in the frontend after the optimization and after temporary timing/debug prints were removed.
+The correct Authentication classification and evidence were verified in the frontend after optimization.
 
-The following are still possible future improvements, not required for the immediate multi-pipeline stage:
+The following remain possible future improvements:
 
-- Handle multiple failed tasks and unusual/missing timeline log fields.
-- Remove unused legacy `find_failure_log()` once no other caller needs it.
-- Review whether the current request timeout configuration needs further refinement.
+- Handle multiple failed tasks.
+- Handle unusual or missing timeline log fields more robustly.
+- Remove unused legacy `find_failure_log()` after confirming there are no other callers.
+- Review timeout configuration if required.
 
-------------------------------------------------------------------------
+---
 
-## 18. PostgreSQL and persistence (implemented)
+## 18. PostgreSQL and persistence
 
-PostgreSQL 18 is installed and pgAdmin 4 works. The server instance is named `ps18`; the project database is `pipeline_analyzer`.
+PostgreSQL 18 is installed and pgAdmin 4 works.
+
+Database:
+
+```text
+pipeline_analyzer
+```
+
+Server instance:
+
+```text
+ps18
+```
 
 The project uses the `pipeline_runs` table to store failed-run analysis results.
 
-The current schema contains:
+Current schema:
 
 ```text
 id
@@ -897,27 +1088,22 @@ evidence
 analyzed_at
 ```
 
-The current insert uses these analysis fields:
+The service:
 
-```text
-run_id
-run_name
-status
-category
-matched_pattern
-evidence
-analyzed_at
-```
+- Opens a database connection.
+- Creates a cursor.
+- Inserts the analysis.
+- Commits the transaction.
+- Rolls back if insertion fails.
+- Closes the cursor and connection.
 
-The FastAPI service connects through `app/database.py`, saves a failed run's analysis, commits the transaction, and closes the cursor and connection. The history retrieval code returns stored records ordered with the newest analysis first.
+The `/history` endpoint retrieves stored records, and the React dashboard displays them.
 
-The current API includes `GET /history`, and the React dashboard displays the stored history. These are completed features, not pending tasks.
+### Multi-pipeline database change — pending
 
-### Future database change for multiple pipelines
+The current database schema does not identify which pipeline produced each analysis.
 
-The current database schema does not yet identify which pipeline produced each analysis.
-
-When the dynamic multi-pipeline analysis stage is ready, the database will need additional pipeline identification fields, such as:
+The next database milestone is to add:
 
 ```text
 pipeline_id
@@ -931,51 +1117,74 @@ pipeline_id = 1
 pipeline_name = Pipeline-Failure-Analyzer
 ```
 
-No database migration has been performed for this feature yet.
+The selected-run analysis service currently saves records using the old schema. It does not yet persist pipeline identification.
 
-**Do not modify the database until the dynamic selected-pipeline backend stage is ready.**
+No migration has been performed.
 
-The user is new to PostgreSQL and benefits from short explanations of SQL/database concepts when new changes require them. Do not re-teach or rebuild the database from scratch.
+**Do not modify the database until beginning the dedicated database migration stage.**
 
-------------------------------------------------------------------------
+---
 
-## 19. Current testing and verification
+## 19. Current testing and evaluation
 
-The project has a growing automated test suite covering:
+### Latest full test result — November 10, 2026
 
-- Analyzer pattern matching and evidence selection.
-- Analyzer severity and diagnostic specificity.
-- Regression scenarios involving Docker, npm, TypeScript, and mixed log messages.
-- Dataset evaluation.
-- Database behavior.
-- Service behavior.
-- API responses and error handling.
-- Pipeline overview formatting.
-- Azure DevOps pagination.
+The user ran:
 
-Latest full test result reported by the user on November 9, 2026:
-
-```text
+```powershell
 pytest
-
-106 passed in 1.57s
 ```
 
-Breakdown:
+Result:
+
+```text
+114 passed in 1.92s
+```
+
+Latest breakdown:
 
 | Test file | Tests |
 |---|---:|
 | `test_analyzer.py` | 39 |
-| `test_azure_devops.py` | 1 |
+| `test_azure_devops.py` | 2 |
 | `test_database.py` | 1 |
 | `test_dataset.py` | 54 |
-| `test_main.py` | 5 |
-| `test_service.py` | 6 |
-| **Total** | **106** |
+| `test_main.py` | 7 |
+| `test_service.py` | 11 |
+| **Total** | **114** |
+
+The latest test additions cover:
+
+### `tests/test_azure_devops.py`
+
+- Azure DevOps pipeline pagination.
+- Specific pipeline run retrieval.
+
+### `tests/test_service.py`
+
+- Pipeline overview formatting.
+- Pipeline overview service.
+- Selected run that has not failed.
+- Selected-run Azure DevOps timeout.
+- Selected-run Azure DevOps request failure.
+- Timeout while retrieving selected-run logs.
+- Complete mocked selected-run analysis and database insertion.
+
+### `tests/test_main.py`
+
+- Pipeline overview endpoint success.
+- Pipeline overview timeout.
+- Pipeline overview request failure.
+- Selected-run endpoint success.
+- Selected-run endpoint database failure.
+
+The selected-run service and API are covered by mocked automated tests.
+
+A real selected-run request was also verified manually through Swagger UI.
 
 ### Evaluation dataset
 
-Latest evaluation dataset result reported on November 9, 2026:
+Latest evaluation:
 
 ```text
 Total examples: 54
@@ -984,19 +1193,26 @@ Incorrect predictions: 0
 Accuracy: 100.00%
 ```
 
-The evaluation script also reports category-wise precision, recall, F1-score, and macro-average metrics.
+The evaluation script reports:
 
-Important evaluation qualification:
+- Overall accuracy.
+- Category-wise accuracy.
+- Precision.
+- Recall.
+- F1-score.
+- Macro-average metrics.
+
+Important qualification:
 
 - The 100% result applies only to the current 54 curated synthetic examples.
-- These examples are controlled test cases, not a representative sample of real enterprise pipeline logs.
-- Do not present the result as 100% real-world accuracy.
+- These are controlled test cases, not a representative sample of real enterprise pipeline logs.
+- Do not present this result as 100% real-world accuracy.
 
-------------------------------------------------------------------------
+---
 
 ## 20. Planned enterprise-like pipeline
 
-For the official demonstration, the current tiny test pipeline should eventually be replaced or supplemented by a more realistic pipeline.
+For the official demonstration, the current small test pipeline should eventually be replaced or supplemented by a more realistic pipeline.
 
 Planned conceptual structure:
 
@@ -1017,7 +1233,7 @@ Deploy
  └── Deploy
 ```
 
-Possible deliberately generated failure categories:
+Possible failure categories:
 
 ```text
 Build
@@ -1031,7 +1247,7 @@ Deployment
 
 The goal is realistic-looking Azure DevOps logs and multiple failure scenarios without introducing unnecessary complexity.
 
-------------------------------------------------------------------------
+---
 
 ## 21. Important backlog / future improvements
 
@@ -1047,31 +1263,31 @@ These are intentionally postponed.
 
 ### Azure DevOps integration
 
-- Extend the existing functions to accept a dynamic `pipeline_id`.
-- Retrieve and analyze a selected `run_id`.
+- Validate pagination against a project containing more than one page of pipeline definitions.
 - Handle multiple failed tasks and unusual/missing timeline log fields robustly.
 - Potentially retrieve richer structured run/stage information.
-- Validate pagination against a project containing more than one page of pipeline definitions.
+- Remove unused legacy retrieval functions when safe.
 - Continue improving API error handling where necessary.
 
 ### Database
 
 - Add `pipeline_id` and `pipeline_name` to analysis history.
 - Preserve and migrate existing records.
+- Associate old records with pipeline ID 1.
 - Add history filters/search if useful.
 - Track recurring failure patterns across historical analyses.
+- Decide how to handle repeated analysis of the same run to avoid confusing duplicate history entries.
 
 ### React
 
 - Display multiple pipelines and their latest run statuses.
 - Allow selection of a failed pipeline/run for analysis.
+- Call the new selected-run endpoint.
 - Make previous analyses easy to inspect.
-- Define sensible behavior for re-analyzing an already analyzed run to avoid confusing duplicate history entries.
-- Add a Retry button/action for API errors if still useful.
+- Add a Retry action for API errors if still useful.
 - Improve success UI if needed.
 - Add more polished failure-category presentation if useful.
 - Possibly add pipeline/stage visualization.
-- Defer cosmetic polish unless it supports a feature or demo.
 
 ### Pipeline
 
@@ -1085,9 +1301,9 @@ These are intentionally postponed.
 - Improve error handling where needed.
 - Improve configuration management.
 - Keep secrets out of Git.
-- Add documentation only where it supports the implementation.
+- Add documentation only where it supports implementation.
 
-------------------------------------------------------------------------
+---
 
 ## 22. Current project status summary
 
@@ -1101,7 +1317,7 @@ These are intentionally postponed.
 [✓] Azure DevOps REST API integration and PAT authentication
 [✓] Failure log retrieval and rule-based classification
 [✓] Timeline-based failed-task log selection
-[✓] Performance reduced from ~21.29 sec to ~3.36 sec in the observed test
+[✓] Performance reduced from ~21.29 sec to ~3.36 sec in observed test
 [✓] FastAPI backend and CORS
 [✓] React dashboard loading/error/success/failure states
 [✓] PostgreSQL installed and pgAdmin working
@@ -1114,44 +1330,47 @@ These are intentionally postponed.
 [✓] Expanded analyzer regression tests
 [✓] Evaluation dataset expanded to 54 examples
 [✓] Evaluation metrics: precision, recall, F1-score and macro average
-[✓] Full test suite: 106 passed
+[✓] Full test suite: 114 passed
 [✓] Azure DevOps pipeline definitions retrieval
 [✓] Pipeline metadata formatting
 [✓] Pipeline overview service
 [✓] GET /pipelines endpoint
 [✓] Pagination support and mocked pagination test
 [✓] Swagger UI verification of /pipelines
+[✓] Dynamic pipeline ID support in run retrieval functions
+[✓] Specific pipeline run retrieval
+[✓] Selected-run analysis service
+[✓] GET /analyze/{pipeline_id}/{run_id} endpoint
+[✓] Selected-run service and API tests
+[✓] Real selected-run analysis verified through Swagger UI
 [ ] Update and commit current PROJECT_STATUS.md
-[ ] Commit and push multi-pipeline overview backend
-[ ] Dynamic selected pipeline/run analysis
+[ ] Commit and push selected-run analysis milestone
 [ ] Database migration for pipeline identification
 [ ] React multi-pipeline dashboard
-[ ] End-to-end multi-pipeline validation
+[ ] End-to-end multi-pipeline UI validation
 [ ] Enterprise-like multi-stage demo pipeline
 [ ] Mid-semester report preparation
 ```
 
-------------------------------------------------------------------------
+---
 
 ## 23. Historical checkpoint (2026-10-20)
 
-This section is retained as project history. Its next-step instructions were superseded by later development.
+At this point, PostgreSQL persistence and the history UI were working, and the timeline-based failed-task log retrieval optimization had been completed.
 
-At that point, PostgreSQL persistence and the history UI were working, and the timeline-based failed-task log retrieval optimization had been completed.
-
-The latest commit at that historical checkpoint was:
+Latest commit at that historical checkpoint:
 
 ```text
 Commit: a8f90de
 Message: Optimize pipeline failure log retrieval
 Branch: main
 Remote: origin/main
-Status: up to date with origin/main; working tree clean
+Status: working tree clean
 ```
 
-The next proposed task at that time was to implement a frontend Retry action for API errors. That task was not the next priority after subsequent analyzer evaluation and multi-pipeline planning.
+The next proposed task at that time was a frontend Retry action. That task was superseded by subsequent analyzer evaluation and multi-pipeline development.
 
-------------------------------------------------------------------------
+---
 
 ## 24. User preferences for this project
 
@@ -1160,138 +1379,75 @@ The next proposed task at that time was to implement a frontend Retry action for
 - Avoid corporate jargon.
 - Avoid exaggerated praise.
 - Explain technical concepts in simple language.
-- The user is comfortable being told when something is a bad idea.
 - The user wants to understand what each piece of code does.
-- The user often wants to type code manually instead of blindly copying it.
-- Re-explain concepts when needed; forgetting details between sessions is normal.
-- **Python explanations only. No Java/C++ comparisons.**
+- The user often wants to type code manually instead of blindly copying/pasting.
+- Do not compare Python to Java or C++.
 - PostgreSQL is new to the user, so start from fundamentals when introducing new database concepts.
 - Avoid dumping a huge implementation all at once.
 - Keep the current task focused.
-- If a polish/refactor idea is not necessary for the current milestone, put it on the backlog and continue.
+- If a polish/refactor idea is not necessary for the current milestone, put it on the backlog.
 - Do not assume a rigid daily schedule or push ahead when the user wants to pause.
-- Preserve the full project history in this status file. The user prefers a detailed handoff document rather than a heavily shortened summary.
+- Preserve this document's historical detail when updating it in future sessions.
+- The user has explicitly said that detailed logic/viva preparation can happen closer to December. Prioritize development for now.
 
-------------------------------------------------------------------------
+---
 
-## 25. Current project update (2026-11-08)
-
-> This section is retained as the November 8 checkpoint. Section 26 supersedes it wherever the project state or roadmap has changed.
-
-### Current implementation status
+## 25. Historical checkpoint (2026-11-08)
 
 The project had progressed substantially since the October 20 checkpoint.
 
 The working baseline included:
 
 - Azure DevOps integration using the `AZDO_PAT` environment variable.
-- Timeline-based failed-task log retrieval, avoiding the older sequential scan of every log.
+- Timeline-based failed-task log retrieval.
 - FastAPI backend, React dashboard, PostgreSQL persistence, and history UI.
-- Backend handling for Azure DevOps timeouts/request failures and database errors, with transaction rollback and resource cleanup.
+- Backend handling for Azure DevOps timeouts/request failures and database errors.
 - Analyzer categories: `Dependency`, `Authentication`, `Network`, `Build`, and `Unknown`.
-- Rule-based analyzer that returns a likely category, matched pattern, and evidence line for recognized failures.
-- Analyzer handling for severity levels, informational/warning lines, specific diagnostics versus generic build summaries, and multiple failure indicators according to the current test-covered rules.
-- Expanded synthetic test coverage for Docker and npm failure scenarios.
-- A separate curated evaluation dataset and `evaluate_dataset.py` script.
+- Analyzer handling for severity, warnings, recovery messages, and specific diagnostics versus generic build summaries.
+- Expanded synthetic test coverage for Docker and npm scenarios.
+- A separate curated evaluation dataset and `evaluate_dataset.py`.
 
-### Evaluation results as of November 8
+At that checkpoint, the evaluation dataset contained 34 examples, all correctly classified.
 
-```text
-Total examples: 34
-Correct predictions: 34
-Incorrect predictions: 0
-Accuracy: 100.00%
-```
+The dataset was subsequently expanded to 54 examples.
 
-The 34-example dataset at that point contained:
-
-| Category | Correct / Total |
-|---|---:|
-| Dependency | 6 / 6 |
-| Authentication | 7 / 7 |
-| Network | 7 / 7 |
-| Build | 6 / 6 |
-| Unknown | 8 / 8 |
-
-Important qualification:
-
-- The 100% result applied only to the 34 curated examples available at that time.
-- These were controlled/synthetic examples, not a representative sample of real enterprise pipeline logs.
-- The dataset was subsequently expanded to 54 examples on November 9.
-
-### Analyzer selection logic update
-
-The analyzer previously selected a match using severity, line position, then keyword length. A regression case showed that a later generic line such as `Compilation failed.` could override a more useful TypeScript compiler diagnostic.
-
-The selection priority was updated to:
+The analyzer selection priority was updated to:
 
 ```text
 (severity, diagnostic_score, line_number, keyword_length)
 ```
 
-The current `generic_summaries` list contains:
+This allowed a concrete TypeScript compiler diagnostic to take priority over a later generic `Compilation failed.` message when appropriate.
 
-```python
-generic_summaries = [
-    "build failed",
-    "compilation failed",
-]
-```
+The following controlled scenarios were added or tested:
 
-Specific diagnostic matches are preferred over these generic summaries when severity is equal.
+- Docker missing file in build context.
+- Docker registry authentication failure.
+- Registry DNS resolution failure.
+- Docker daemon connection failure.
+- Docker image push permission failure.
+- Missing Python dependency during Docker build.
+- Invalid Dockerfile instruction.
+- npm dependency tree resolution failure.
+- Missing npm build script.
+- npm registry 401 response.
+- npm registry connection refusal.
+- Unavailable package version.
+- TypeScript compiler diagnostic followed by generic compilation summary.
 
-Regression tests cover TypeScript and npm examples where a concrete diagnostic should win over a generic build summary.
+These changes were incorporated into later commits and are part of the current implementation.
 
-This remains a deliberately simple heuristic, not general semantic understanding of logs.
+---
 
-### Recent test scenario additions
+## 26. Current project update (2026-11-10)
 
-Docker scenarios include:
+This section is the authoritative current checkpoint. It supersedes earlier roadmap and implementation descriptions wherever they conflict.
 
-- Missing file in Docker build context (`Build`).
-- Docker registry authentication failures (`Authentication`).
-- Registry DNS resolution failures (`Network`).
-- Docker daemon connection failures (`Network` under the current broad category design).
-- Image push permission denied (`Authentication`).
-- Missing Python dependency during Docker build (`Dependency`).
-- Invalid Dockerfile instruction (`Build`).
+### 26.1 Evaluation framework
 
-npm/TypeScript scenarios include:
+The evaluation dataset contains 54 curated examples.
 
-- Dependency tree resolution failure (`Dependency`).
-- Missing npm build script (`Build`).
-- npm registry 401 response (`Authentication`).
-- npm registry `ECONNREFUSED` (`Network`).
-- Unavailable package version (`Dependency`).
-- TypeScript compiler diagnostic followed by a generic compilation summary (`Build`, with the concrete diagnostic selected).
-
-Additional analyzer tests cover informational/warning lines, genuine errors followed by recovery messages, multiple error categories, and error-versus-warning severity.
-
-The analyzer currently preserves genuine failure evidence even if a later log line says a retry succeeded; it does not determine whether the overall pipeline eventually recovered or succeeded. That distinction remains a possible future capability.
-
-### Git checkpoint as of November 8
-
-The latest previously confirmed pushed commit at that point was:
-
-```text
-d174073 Improve analyzer and add dataset evaluation
-```
-
-The November 8 Docker/npm scenario additions, analyzer selection-priority change, and additional regression tests were made after that checkpoint.
-
-These were subsequently incorporated into later commits. The latest confirmed pushed commit is now `42c66dc`, recorded in Section 6 and Section 26.
-
-------------------------------------------------------------------------
-
-## 26. Current project update (2026-11-09)
-
-> This section supersedes the November 8 checkpoint and earlier roadmap notes wherever they conflict. Previous sections are retained as development history.
-
-### 26.1 Evaluation framework completed
-
-The evaluation dataset and evaluation script were expanded.
-
-Current evaluation dataset:
+Latest reported result:
 
 ```text
 Total examples: 54
@@ -1300,363 +1456,316 @@ Incorrect predictions: 0
 Accuracy: 100.00%
 ```
 
-The evaluation script now reports:
+The evaluation script reports overall accuracy, category-wise precision, recall, F1-score, and macro-average metrics.
 
-- Overall accuracy
-- Category-wise accuracy
-- Precision
-- Recall
-- F1-score
-- Macro-average metrics
+The result applies only to the curated synthetic dataset, not real-world enterprise logs.
 
-The dataset contains curated examples for the five current categories:
+### 26.2 Multi-pipeline overview backend
 
-- Dependency
-- Authentication
-- Network
-- Build
-- Unknown
+The first multi-pipeline backend stage is implemented.
 
-Important qualification: the 100% result applies only to these 54 curated synthetic examples. It must not be presented as 100% accuracy on real-world enterprise pipeline logs.
-
-### 26.2 Latest Git checkpoint before multi-pipeline work
-
-The latest confirmed pushed commit is:
-
-```text
-Commit: 42c66dc
-Message: Expand evaluation dataset and add classification metrics
-Branch: main
-Remote: origin/main
-```
-
-This commit included the expanded evaluation dataset and classification metrics.
-
-The working tree was clean immediately after this commit.
-
-### 26.3 Multiple-pipeline support — first backend stage implemented
-
-The project has now started moving from a fixed single-pipeline design towards a multi-pipeline dashboard.
-
-The agreed design is:
-
-1. Retrieve the available pipelines in the configured Azure DevOps project.
-2. Retrieve lightweight information about each pipeline's latest run.
-3. Display pipeline names and run statuses on the future dashboard.
-4. Allow the user to select a failed pipeline/run for detailed analysis.
-5. Retrieve logs and perform analysis only for the selected run.
-
-The application will not download logs for every pipeline just to display their statuses.
-
-The initial implementation will use manual refresh rather than continuous polling. No additional paid service is required.
-
-### 26.4 Azure DevOps pipeline retrieval
-
-New functions were added to `app/azure_devops.py`:
+Functions:
 
 ```python
 get_all_pipelines()
 format_pipeline_data(pipelines)
-```
-
-`get_all_pipelines()` uses the Azure DevOps Build Definitions List API:
-
-```text
-GET https://dev.azure.com/{organization}/{project}/_apis/build/definitions
-```
-
-Parameters:
-
-```text
-includeLatestBuilds=true
-$top=100
-api-version=7.1
-```
-
-The function:
-
-- Retrieves pipeline definitions.
-- Requests the latest build information.
-- Uses `$top=100` for the page size.
-- Checks the `x-ms-continuationtoken` response header.
-- Requests additional pages when a continuation token is returned.
-- Combines the pipeline definitions from all retrieved pages.
-
-Pagination has been implemented, but the real Azure DevOps project currently contains only one pipeline. Multi-page behavior has therefore been verified using mocked responses rather than a real second page.
-
-`format_pipeline_data()` converts the raw Azure DevOps response into a smaller structure for the backend/frontend.
-
-Example response:
-
-```json
-[
-  {
-    "pipeline_id": 1,
-    "pipeline_name": "Pipeline-Failure-Analyzer",
-    "latest_run": {
-      "run_id": 8,
-      "run_name": "20261029.1",
-      "status": "completed",
-      "result": "failed"
-    }
-  }
-]
-```
-
-A pipeline without any runs returns:
-
-```json
-{
-  "pipeline_id": 2,
-  "pipeline_name": "Empty-Test-Pipeline",
-  "latest_run": null
-}
-```
-
-The distinction between run status and result is important:
-
-- `status` describes the execution state, such as `completed` or `inProgress`.
-- `result` describes the outcome, such as `succeeded`, `failed`, `canceled`, or `partiallySucceeded`.
-
-An in-progress run may not have a result yet.
-
-### 26.5 Service layer update
-
-In `app/service.py`, a new wrapper was added:
-
-```python
 get_pipeline_overview()
 ```
 
-It calls:
-
-```text
-get_all_pipelines()
-        |
-        v
-format_pipeline_data()
-        |
-        v
-Formatted pipeline overview
-```
-
-The existing `analyze_latest_run()` implementation remains unchanged.
-
-The pipeline overview service currently retrieves metadata only. It does not download logs, analyze failures, or write to PostgreSQL.
-
-Dynamic analysis of a selected pipeline/run is a later development stage.
-
-### 26.6 New FastAPI endpoint
-
-In `app/main.py`, a new endpoint was added:
+New endpoint:
 
 ```text
 GET /pipelines
 ```
 
-It calls:
+The endpoint returns pipeline metadata, including the latest run's ID, name, status, and result.
+
+Pagination uses the `x-ms-continuationtoken` response header.
+
+The overview does not retrieve every pipeline's logs. Detailed log retrieval happens only when a specific run is selected for analysis.
+
+The endpoint was verified through Swagger UI.
+
+### 26.3 Dynamic pipeline ID support
+
+The original retrieval functions used a fixed pipeline ID.
+
+They now accept a dynamic pipeline ID while retaining backwards compatibility:
 
 ```python
-get_pipeline_overview()
+def get_latest_run(pipeline_id=PIPELINE_ID):
 ```
 
-The endpoint also handles Azure DevOps request errors:
+```python
+def get_run_logs(run_id, pipeline_id=PIPELINE_ID):
+```
 
-| Condition | HTTP response |
-|---|---:|
-| Successful retrieval | 200 |
-| Azure DevOps request timeout | 504 |
-| Other Azure DevOps request failure | 502 |
+Existing calls without a pipeline ID continue using pipeline ID 1.
 
-The existing `/analyze` and `/history` endpoints remain in place.
+New calls can specify another pipeline ID.
 
-The endpoint was manually tested through FastAPI's Swagger UI:
+### 26.4 Specific run retrieval
+
+A new function was added:
+
+```python
+get_pipeline_run(pipeline_id, run_id)
+```
+
+It calls the Azure DevOps Pipelines API for the exact selected run.
+
+The function was tested with a mocked request in `tests/test_azure_devops.py`.
+
+### 26.5 Selected-run analysis service
+
+A new function was added:
+
+```python
+analyze_selected_run(pipeline_id, run_id)
+```
+
+It:
+
+1. Retrieves the selected run.
+2. Checks whether its result is `failed`.
+3. Returns `Not Failed` without retrieving logs if the run has not failed.
+4. Retrieves the selected run's timeline.
+5. Retrieves log metadata using the selected pipeline ID and run ID.
+6. Retrieves the failed task's log.
+7. Runs the existing analyzer.
+8. Saves the analysis using the existing PostgreSQL insert flow.
+9. Returns the selected run details and analysis.
+
+The original `analyze_latest_run()` function remains available and unchanged.
+
+The selected-run function currently uses the existing database schema. Pipeline identification fields have not yet been added to PostgreSQL.
+
+### 26.6 New selected-run API endpoint
+
+Added:
 
 ```text
-http://127.0.0.1:8000/docs
+GET /analyze/{pipeline_id}/{run_id}
 ```
 
-The `/pipelines` endpoint returned HTTP 200 and the expected pipeline metadata.
+Example:
 
-Swagger UI is FastAPI's automatically generated interactive API documentation. It allows endpoints to be inspected and tested from a browser without manually constructing HTTP requests.
+```text
+GET /analyze/1/8
+```
 
-### 26.7 Automated tests added
+The endpoint calls:
 
-Three test files were extended or created.
+```python
+analyze_selected_run(pipeline_id, run_id)
+```
 
-`tests/test_service.py`
+The existing `/analyze` endpoint remains unchanged.
 
-Two new tests:
+### 26.7 Real Azure DevOps verification
 
-- `test_format_pipeline_data`
-- `test_get_pipeline_overview`
+On November 10, 2026, the user tested the new endpoint through Swagger UI:
 
-These cover multiple pipelines, pipelines without runs, in-progress runs, and the service wrapper.
+```text
+GET /analyze/1/8
+```
 
-`tests/test_main.py`
+Result:
 
-Three new tests:
+```text
+HTTP 200
+```
 
-- `test_pipelines_returns_200`
-- `test_pipelines_returns_504_when_azure_devops_times_out`
-- `test_pipelines_returns_502_when_azure_devops_request_fails`
+Returned analysis:
 
-These verify the endpoint's response and error handling.
+```json
+{
+  "status": "Failed",
+  "run_id": 8,
+  "run_name": "20261029.1",
+  "analysis": {
+    "category": "Authentication",
+    "matched_pattern": "authentication failed",
+    "evidence": "2026-10-29T03:51:47.7890436Z ERROR: Authentication failed while accessing the deployment service."
+  }
+}
+```
 
-`tests/test_azure_devops.py`
+This confirms that the selected-run API works against the real Azure DevOps project.
 
-A new test file was created containing:
+### 26.8 Selected-run automated test coverage
 
-- `test_get_all_pipelines_handles_pagination`
+New tests were added.
 
-This simulates two API pages and verifies that the continuation token is included in the second request and all pipeline definitions are collected.
+`tests/test_azure_devops.py`:
 
-The tests use mocked responses, so they do not depend on live Azure DevOps calls or the PAT.
+- `test_get_pipeline_run`
 
-### 26.8 Latest verified test results
+`tests/test_service.py`:
 
-As reported by the user on November 9, 2026:
+- `test_analyze_selected_run_not_failed`
+- `test_selected_run_azure_devops_timeout`
+- `test_selected_run_azure_devops_request_failure`
+- `test_selected_run_timeout_while_retrieving_logs`
+- `test_analyze_selected_failed_run`
+
+`tests/test_main.py`:
+
+- `test_analyze_selected_run_returns_200`
+- `test_analyze_selected_run_returns_503_when_database_fails`
+
+These tests cover selected-run retrieval, early exits, error handling, ID forwarding, analysis, and mocked database insertion.
+
+### 26.9 Latest full test result
+
+User ran the full suite on November 10, 2026:
 
 ```text
 pytest
 
-106 passed in 1.57s
+114 passed in 1.92s
 ```
 
-Test breakdown:
+Breakdown:
 
-| Test file | Tests passed |
+| Test file | Tests |
 |---|---:|
 | `test_analyzer.py` | 39 |
-| `test_azure_devops.py` | 1 |
+| `test_azure_devops.py` | 2 |
 | `test_database.py` | 1 |
 | `test_dataset.py` | 54 |
-| `test_main.py` | 5 |
-| `test_service.py` | 6 |
-| **Total** | **106** |
+| `test_main.py` | 7 |
+| `test_service.py` | 11 |
+| **Total** | **114** |
 
-No existing tests failed after introducing the pipeline overview functionality.
+No test failures.
 
-### 26.9 Current Git working-tree state
+### 26.10 Current Git checkpoint
 
-The multi-pipeline backend changes have not yet been committed.
-
-Last reported `git status`:
+Latest confirmed pushed commit:
 
 ```text
-On branch main
-Your branch is up to date with 'origin/main'.
-
-Changes not staged for commit:
-    modified: app/azure_devops.py
-    modified: app/main.py
-    modified: app/service.py
-    modified: tests/test_main.py
-    modified: tests/test_service.py
-
-Untracked files:
-    tests/test_azure_devops.py
+a3f14a8 Add multi-pipeline overview endpoint and tests
 ```
 
-`git diff --stat` reported:
+The selected-run analysis work was implemented after that commit.
 
-```text
-app/azure_devops.py   | 61 ++++++++++++++++++++++++++++++++++++++-
-app/main.py           | 20 ++++++++++++-
-app/service.py        |  9 +++++-
-tests/test_main.py    | 42 ++++++++++++++++++++++++++-
-tests/test_service.py | 80 ++++++++++++++++++++++++++++++++++++++++++++++++++-
-5 files changed, 207 insertions(+), 5 deletions(-)
+The selected-run changes and this status document update are not yet committed.
+
+Before staging, check:
+
+```powershell
+git status
 ```
 
-The untracked `tests/test_azure_devops.py` file is not included in `git diff --stat` until it is staged.
+Then stage the relevant implementation, tests, and updated status document.
 
-`PROJECT_STATUS.md` is being updated for this milestone. It has not yet been committed.
-
-### 26.10 Current architecture and scope boundaries
-
-Completed in this milestone:
+Suggested next commit message:
 
 ```text
-Azure DevOps pipeline definitions
-        |
-        v
-get_all_pipelines()
-        |
-        v
-format_pipeline_data()
-        |
-        v
-get_pipeline_overview()
-        |
-        v
+Add selected pipeline run analysis
+```
+
+Do not assume the working tree contains only the files listed in this document. Verify first.
+
+### 26.11 Current architecture
+
+```text
+Azure DevOps
+     |
+     v
 GET /pipelines
-        |
-        v
-Pipeline metadata JSON
+     |
+     v
+Pipeline Overview
+     |
+     v
+User selects pipeline and run
+     |
+     v
+GET /analyze/{pipeline_id}/{run_id}
+     |
+     v
+get_pipeline_run()
+     |
+     v
+Timeline + Log Retrieval
+     |
+     v
+Rule-based Analyzer
+     |
+     v
+PostgreSQL
+     |
+     v
+Analysis Response
 ```
 
-Not yet implemented:
+The React frontend has not yet been connected to the new endpoints.
 
-- Selecting a pipeline from the frontend.
-- Selecting a specific run.
-- Passing a dynamic `pipeline_id` and `run_id` through the analysis service.
-- Dynamic Azure DevOps timeline and log retrieval.
-- Database changes to associate historical records with pipeline IDs and names.
-- React dashboard changes for displaying multiple pipelines.
+### 26.12 Next development stages
 
-**Important:** The database and frontend have deliberately not been modified during this first backend stage.
+1. **Commit the selected-run backend milestone.**
+   - Confirm `PROJECT_STATUS.md` is updated.
+   - Review `git status`.
+   - Run the full test suite.
+   - Commit and push.
 
-### 26.11 Updated roadmap
+2. **Database migration for multiple pipelines.**
+   - Add `pipeline_id` and `pipeline_name`.
+   - Preserve existing history.
+   - Associate historical records with pipeline ID 1.
+   - Update selected-run insertion and history retrieval.
 
-The next stages are:
+3. **React multi-pipeline dashboard.**
+   - Retrieve `/pipelines`.
+   - Display pipeline names and latest run statuses.
+   - Allow selection of a failed run.
+   - Call `/analyze/{pipeline_id}/{run_id}`.
+   - Display analysis results.
 
-1. **Complete and commit the pipeline overview backend.** Review the changed files, update this status document, run the full test suite, and commit the completed work.
+4. **End-to-end validation.**
+   - Test pipeline overview.
+   - Test selected failed runs.
+   - Test successful and in-progress runs.
+   - Test pipelines without runs.
+   - Test error handling and database history.
+   - Validate multi-page pagination when possible.
 
-2. **Implement selected pipeline/run analysis.** Extend the Azure DevOps functions and service so analysis accepts a selected `pipeline_id` and `run_id`, rather than relying exclusively on the original hard-coded pipeline ID.
+5. **Enterprise-like demonstration pipeline.**
+   - Add realistic multi-stage build, dependency, Docker, and deployment steps.
+   - Introduce controlled failure scenarios.
 
-3. **Database migration.** Add pipeline identification fields to historical analysis records while preserving existing data. Associate existing records with pipeline ID 1 and its current pipeline name.
+6. **Mid-semester report preparation.**
+   - Document architecture, methodology, implementation, evaluation, limitations, screenshots, and future work.
 
-4. **React multi-pipeline dashboard.** Display available pipelines and their latest run statuses. Allow selection of a failed run for detailed analysis.
-
-5. **End-to-end validation.** Verify multiple pipelines, successful/failed/in-progress runs, pipelines without runs, pagination, API errors, database history, and selected-run analysis.
-
-6. **Mid-semester report preparation.** Document architecture, implementation, methodology, evaluation, screenshots, limitations, and future work.
-
-Continue one stage at a time. Do not modify the database or frontend until the dynamic selected-run backend stage is ready.
-
-### 26.12 Current milestone summary
+### 26.13 Current milestone checklist
 
 ```text
 [✓] Evaluation dataset expanded to 54 examples
-[✓] Precision, recall, F1-score and macro metrics added
-[✓] Full test suite: 106 passed
+[✓] Classification metrics implemented
+[✓] Full test suite: 114 passed
 [✓] Azure DevOps pipeline definitions retrieval
-[✓] Latest pipeline build metadata retrieval
-[✓] Pagination support using continuation tokens
-[✓] Pipeline response formatting
-[✓] Pipeline overview service
+[✓] Pipeline overview formatting and service
 [✓] GET /pipelines endpoint
-[✓] Swagger UI verification
-[✓] Automated formatting and service tests
-[✓] Automated API success/error tests
-[✓] Mocked pagination test
+[✓] Pagination support and mocked pagination test
+[✓] Swagger UI verification of /pipelines
+[✓] Dynamic pipeline ID support
+[✓] Specific pipeline run retrieval
+[✓] Selected-run analysis service
+[✓] GET /analyze/{pipeline_id}/{run_id}
+[✓] Selected-run service and API tests
+[✓] Real selected-run analysis verified through Swagger UI
 [ ] Update and commit PROJECT_STATUS.md
-[ ] Commit and push multi-pipeline overview backend
-[ ] Dynamic selected pipeline/run analysis
+[ ] Commit and push selected-run analysis milestone
 [ ] Database migration for pipeline identification
 [ ] React multi-pipeline dashboard
-[ ] End-to-end multi-pipeline validation
+[ ] End-to-end multi-pipeline UI validation
+[ ] Enterprise-like multi-stage demo pipeline
 [ ] Mid-semester report preparation
 ```
 
-**Exact continuation point:**
-
-The first backend stage of multi-pipeline support is implemented and tested. The next immediate task is to finish documenting and committing this stage. After that, proceed to dynamic analysis of a selected pipeline and run.
-
-Do not restart the evaluation work, recreate the existing `/pipelines` endpoint, or modify the database/frontend prematurely.
-
-------------------------------------------------------------------------
+---
 
 ## 27. How to continue this project in a new ChatGPT conversation
 
@@ -1664,45 +1773,52 @@ If the original project chat becomes unavailable, upload or paste this file and 
 
 > "This is the current PROJECT_STATUS.md for my Azure DevOps Pipeline Failure Analyzer. Continue from the exact current checkpoint. I am learning Python and PostgreSQL, so explain things incrementally. Do not compare Python to Java/C++. Don't restart completed work."
 
-The current checkpoint is:
+Current checkpoint:
 
 ```text
-Evaluation dataset expanded to 54 examples
+Evaluation dataset: 54 examples
     |
     v
 Evaluation metrics implemented
     |
     v
-106 automated tests passing
+114 automated tests passing
     |
     v
 Multi-pipeline overview backend implemented
     |
     v
-GET /pipelines verified through Swagger UI
+Selected pipeline/run analysis implemented
     |
     v
-NEXT: finish documentation and commit this backend milestone
+Real selected-run endpoint verified through Swagger UI
     |
     v
-Then implement dynamic selected pipeline/run analysis
+NEXT: finish status documentation and commit selected-run backend
+    |
+    v
+Then implement PostgreSQL pipeline identification
+    |
+    v
+Then React multi-pipeline dashboard
 ```
 
-Start from this checkpoint. Do not recreate completed integrations, database persistence, history API, or React history UI.
+Do not recreate completed integrations, the existing `/pipelines` endpoint, selected-run endpoint, database persistence, history API, or React history UI.
 
-------------------------------------------------------------------------
+---
 
 ## 28. How to work with the user
 
 - Continue from the latest checkpoint rather than assuming older sections describe the current implementation.
 - Check `git status` before committing or modifying existing work.
-- Inspect the actual code before suggesting changes.
+- Inspect actual code before suggesting changes.
 - Explain one small step at a time.
 - Let the user type and understand code.
 - Do not make unnecessary changes just to improve code style.
-- Keep database and frontend work separate until the current backend stage is complete.
+- Keep database and frontend work separate until the current backend stage is committed.
 - Do not ask for or expose the Azure DevOps PAT.
 - Run relevant tests after code changes and the full test suite before committing.
 - Preserve this document's historical detail when updating it in future sessions.
+- Prioritize development over detailed viva preparation until closer to the December report/presentation period.
 
 ------------------------------------------------------------------------

@@ -15,10 +15,10 @@ headers = {
     "Authorization": f"Basic {auth_string}"
 }
 
-def get_latest_run():
+def get_latest_run(pipeline_id=PIPELINE_ID):
     url = (
         f"https://dev.azure.com/{ORGANIZATION}/{PROJECT}"
-        f"/_apis/pipelines/{PIPELINE_ID}/runs?api-version=7.1"
+        f"/_apis/pipelines/{pipeline_id}/runs?api-version=7.1"
     )
 
     response = requests.get(
@@ -36,10 +36,27 @@ def get_latest_run():
 
     return data["value"][0]
 
-def get_run_logs(run_id):
+def get_pipeline_run(pipeline_id, run_id):
     url = (
         f"https://dev.azure.com/{ORGANIZATION}/{PROJECT}"
-        f"/_apis/pipelines/{PIPELINE_ID}/runs/{run_id}/logs"
+        f"/_apis/pipelines/{pipeline_id}/runs/{run_id}"
+        f"?api-version=7.1"
+    )
+
+    response = requests.get(
+        url,
+        headers=headers,
+        timeout=REQUEST_TIMEOUT
+    )
+
+    response.raise_for_status()
+
+    return response.json()
+
+def get_run_logs(run_id, pipeline_id=PIPELINE_ID):
+    url = (
+        f"https://dev.azure.com/{ORGANIZATION}/{PROJECT}"
+        f"/_apis/pipelines/{pipeline_id}/runs/{run_id}/logs"
         f"?api-version=7.1"
     )
 

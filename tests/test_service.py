@@ -1,7 +1,7 @@
 
-from app.service import analyze_latest_run, get_pipeline_overview
+from app.service import analyze_latest_run, analyze_selected_run, get_pipeline_overview
 from app.azure_devops import format_pipeline_data
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from requests.exceptions import RequestException, Timeout
 
 
@@ -124,3 +124,122 @@ def test_get_pipeline_overview():
     assert result[0]["pipeline_id"] == 1
     assert result[0]["pipeline_name"] == "Pipeline-A"
     assert result[0]["latest_run"]["result"] == "succeeded"
+
+
+def test_analyze_selected_run_not_failed():
+
+    selected_run = {
+        "id": 15,
+        "name": "Pipeline-Build-15",
+        "result": "succeeded"
+    }
+
+    with patch(
+        "app.service.get_pipeline_run",
+        return_value=selected_run
+    ), patch("app.service.get_run_timeline") as mock_timeline, \
+         patch("app.service.get_run_logs") as mock_logs:
+
+        result = analyze_selected_run(2, 15)
+
+    assert result["status"] == "Not Failed"
+    assert result["message"] == "The selected pipeline run has not failed."
+
+    mock_timeline.assert_not_called()
+    mock_logs.assert_not_called()
+
+def test_selected_run_azure_devops_timeout():
+
+    with patch(
+        "app.service.get_pipeline_run",
+        side_effect=Timeout
+    ):
+        result = analyze_selected_run(2, 15)
+
+    assert result["status"] == "Error"
+    assert result["message"] == "Azure DevOps request timed out. Please try again."
+
+def test_selected_run_azure_devops_request_failure():
+
+    with patch(
+        "app.service.get_pipeline_run",
+        side_effect=RequestException
+    ):
+        result = analyze_selected_run(2, 15)
+
+    assert result["status"] == "Error"
+    assert result["message"] == "Unable to communicate with Azure DevOps. Check the connection or access permissions."
+
+def test_selected_run_timeout_while_retrieving_logs():
+
+    failed_run = {
+        "id": 15,
+        "name": "Pipeline-Build-15",
+        "result": "failed"
+    }
+
+    with patch(
+        "app.service.get_pipeline_run",
+        return_value=failed_run
+    ), patch(
+        "app.service.get_run_timeline",
+        side_effect=Timeout
+    ):
+
+        result = analyze_selected_run(2, 15)
+
+    assert result["status"] == "Error"
+    assert result["message"] == "Azure DevOps request timed out. Please try again."
+
+
+def test_analyze_selected_failed_run():
+
+    failed_run = {
+        "id": 15,
+        "name": "Pipeline-Build-15",
+        "result": "failed"
+    }
+
+    expected_analysis = {
+        "category": "Dependency",
+        "matched_pattern": "no module named",
+        "evidence": "No module named requests"
+    }
+
+    mock_connection = Mock()
+    mock_cursor = Mock()
+
+    mock_connection.cursor.return_value = mock_cursor
+
+    with patch(
+        "app.service.get_pipeline_run",
+        return_value=failed_run
+    ), patch(
+        "app.service.get_run_timeline"
+    ) as mock_timeline, patch(
+        "app.service.get_run_logs"
+    ) as mock_logs, patch(
+        "app.service.get_failed_task_content",
+        return_value="No module named requests"
+    ), patch(
+        "app.service.analyze_log",
+        return_value=expected_analysis
+    ), patch(
+        "app.service.get_connection",
+        return_value=mock_connection
+    ):
+
+        result = analyze_selected_run(2, 15)
+
+    assert result["status"] == "Failed"
+    assert result["run_id"] == 15
+    assert result["run_name"] == "Pipeline-Build-15"
+    assert result["analysis"] == expected_analysis
+
+    mock_timeline.assert_called_once_with(15)
+    mock_logs.assert_called_once_with(15, 2)
+
+    mock_cursor.execute.assert_called_once()
+    mock_connection.commit.assert_called_once()
+    mock_connection.close.assert_called_once()
+
