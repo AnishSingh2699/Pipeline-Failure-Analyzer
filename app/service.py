@@ -20,19 +20,19 @@ def analyze_latest_run():
     except Timeout:
         return {
             "status": "Error",
-            "message": "Azure DevOps request timed out. Please try again."
+            "message": "Azure DevOps request timed out. Please try again.",
         }
 
     except RequestException:
         return {
             "status": "Error",
-            "message": "Unable to communicate with Azure DevOps. Check the connection or access permissions."
+            "message": "Unable to communicate with Azure DevOps. Check the connection or access permissions.",
         }
 
     if run is None:
         return {
             "status": "Not Available",
-            "message": "No pipeline runs were found in Azure DevOps."
+            "message": "No pipeline runs were found in Azure DevOps.",
         }
 
     if run["result"] != "failed":
@@ -49,13 +49,13 @@ def analyze_latest_run():
     except Timeout:
         return {
             "status": "Error",
-            "message": "Azure DevOps request timed out. Please try again."
+            "message": "Azure DevOps request timed out. Please try again.",
         }
 
     except RequestException:
         return {
             "status": "Error",
-            "message": "Unable to communicate with Azure DevOps. Check the connection or access permissions."
+            "message": "Unable to communicate with Azure DevOps. Check the connection or access permissions.",
         }
 
     if failure_log is None:
@@ -65,8 +65,7 @@ def analyze_latest_run():
         }
 
     analysis = analyze_log(failure_log)
-    
-    
+
     connection = get_connection()
     cursor = None
 
@@ -75,33 +74,39 @@ def analyze_latest_run():
 
         cursor.execute(
             """
-            INSERT INTO pipeline_runs (
-                run_id,
-                run_name,
-                status,
-                category,
-                matched_pattern,
-                evidence,
-                analyzed_at
-            )
-            VALUES (
-                %s,
-                %s,
-                %s,
-                %s,
-                %s,
-                %s,
-                CURRENT_TIMESTAMP
-            )
-            """,
+    INSERT INTO pipeline_runs (
+        pipeline_id,
+        pipeline_name,
+        run_id,
+        run_name,
+        status,
+        category,
+        matched_pattern,
+        evidence,
+        analyzed_at
+    )
+    VALUES (
+        %s,
+        %s,
+        %s,
+        %s,
+        %s,
+        %s,
+        %s,
+        %s,
+        CURRENT_TIMESTAMP
+    )
+    """,
             (
+                run["pipeline"]["id"],
+                run["pipeline"]["name"],
                 run["id"],
                 run["name"],
                 "Failed",
                 analysis["category"],
                 analysis["matched_pattern"],
                 analysis["evidence"],
-            )
+            ),
         )
 
         connection.commit()
@@ -124,7 +129,6 @@ def analyze_latest_run():
     }
 
 
-
 def analyze_selected_run(pipeline_id, run_id):
     try:
         run = get_pipeline_run(pipeline_id, run_id)
@@ -132,19 +136,19 @@ def analyze_selected_run(pipeline_id, run_id):
     except Timeout:
         return {
             "status": "Error",
-            "message": "Azure DevOps request timed out. Please try again."
+            "message": "Azure DevOps request timed out. Please try again.",
         }
 
     except RequestException:
         return {
             "status": "Error",
-            "message": "Unable to communicate with Azure DevOps. Check the connection or access permissions."
+            "message": "Unable to communicate with Azure DevOps. Check the connection or access permissions.",
         }
 
     if run["result"] != "failed":
         return {
             "status": "Not Failed",
-            "message": "The selected pipeline run has not failed."
+            "message": "The selected pipeline run has not failed.",
         }
 
     try:
@@ -155,19 +159,19 @@ def analyze_selected_run(pipeline_id, run_id):
     except Timeout:
         return {
             "status": "Error",
-            "message": "Azure DevOps request timed out. Please try again."
+            "message": "Azure DevOps request timed out. Please try again.",
         }
 
     except RequestException:
         return {
             "status": "Error",
-            "message": "Unable to communicate with Azure DevOps. Check the connection or access permissions."
+            "message": "Unable to communicate with Azure DevOps. Check the connection or access permissions.",
         }
 
     if failure_log is None:
         return {
             "status": "Failed",
-            "message": "Pipeline failed, but no failure log was found."
+            "message": "Pipeline failed, but no failure log was found.",
         }
 
     analysis = analyze_log(failure_log)
@@ -180,33 +184,39 @@ def analyze_selected_run(pipeline_id, run_id):
 
         cursor.execute(
             """
-            INSERT INTO pipeline_runs (
-                run_id,
-                run_name,
-                status,
-                category,
-                matched_pattern,
-                evidence,
-                analyzed_at
-            )
-            VALUES (
-                %s,
-                %s,
-                %s,
-                %s,
-                %s,
-                %s,
-                CURRENT_TIMESTAMP
-            )
-            """,
+    INSERT INTO pipeline_runs (
+        pipeline_id,
+        pipeline_name,
+        run_id,
+        run_name,
+        status,
+        category,
+        matched_pattern,
+        evidence,
+        analyzed_at
+    )
+    VALUES (
+        %s,
+        %s,
+        %s,
+        %s,
+        %s,
+        %s,
+        %s,
+        %s,
+        CURRENT_TIMESTAMP
+    )
+    """,
             (
+                run["pipeline"]["id"],
+                run["pipeline"]["name"],
                 run["id"],
                 run["name"],
                 "Failed",
                 analysis["category"],
                 analysis["matched_pattern"],
                 analysis["evidence"],
-            )
+            ),
         )
 
         connection.commit()
@@ -227,8 +237,6 @@ def analyze_selected_run(pipeline_id, run_id):
         "run_name": run["name"],
         "analysis": analysis,
     }
-
-    
 
 
 def get_pipeline_overview():
