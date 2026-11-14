@@ -194,7 +194,6 @@ button:hover {
   font-size: 15px;
 }
 
-
 /* Analysis history */
 .history-section {
   margin-top: 35px;
@@ -264,4 +263,178 @@ button:hover {
   .history-card {
     padding: 18px;
   }
+}
+
+/* Multi-pipeline overview */
+
+.pipelines-section {
+  margin-bottom: 30px;
+}
+
+.pipelines-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.pipelines-header h2 {
+  margin: 0;
+}
+
+.refresh-button {
+  padding: 9px 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.refresh-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.pipelines-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 18px;
+}
+
+.pipeline-overview-card {
+  padding: 20px;
+  border-radius: 10px;
+  border: 1px solid #333;
+  background: #1e1e1e;
+}
+
+.pipeline-overview-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.pipeline-overview-header h3 {
+  margin: 0;
+}
+
+.pipeline-id {
+  color: #999;
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+.pipeline-result {
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.pipeline-result.failed {
+  background: #4b2020;
+  color: #ff7777;
+}
+
+.pipeline-result.succeeded {
+  background: #1d422b;
+  color: #75e69a;
+}
+
+.pipeline-result.in-progress {
+  background: #193c5c;
+  color: #78bdff;
+}
+
+.pipeline-result.unknown {
+  background: #383838;
+  color: #ccc;
+}
+
+.pipeline-run-info {
+  margin-top: 20px;
+}
+
+.pipeline-run-info p {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.pipeline-run-info span {
+  color: #999;
+}
+
+.pipeline-run-info strong {
+  text-align: right;
+}
+
+.pipeline-overview-card {
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.pipeline-overview-card:hover {
+  border-color: #777;
+  transform: translateY(-2px);
+}
+
+.pipeline-overview-card.selected {
+  border: 1px solid #78bdff;
+  box-shadow: 0 0 0 1px #78bdff;
+}
+
+/* Pipeline runs */
+
+.runs-section {
+  margin-bottom: 30px;
+}
+
+.runs-section h2 {
+  margin-bottom: 20px;
+}
+
+.runs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 15px;
+}
+
+.run-card {
+  padding: 18px;
+  border: 1px solid #333;
+  border-radius: 10px;
+  background: #1e1e1e;
+}
+
+.run-card h3 {
+  margin-top: 0;
+}
+
+.run-card p {
+  color: #aaa;
+  font-size: 14px;
+}
+
+.run-card {
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.run-card:hover {
+  border-color: #777;
+  transform: translateY(-2px);
+}
+
+.run-card.selected {
+  border: 1px solid #78bdff;
+  box-shadow: 0 0 0 1px #78bdff;
 }

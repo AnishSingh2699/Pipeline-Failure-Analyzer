@@ -11,9 +11,8 @@ pat = os.environ["AZDO_PAT"]
 
 auth_string = base64.b64encode(f":{pat}".encode()).decode()
 
-headers = {
-    "Authorization": f"Basic {auth_string}"
-}
+headers = {"Authorization": f"Basic {auth_string}"}
+
 
 def get_latest_run(pipeline_id=PIPELINE_ID):
     url = (
@@ -21,11 +20,7 @@ def get_latest_run(pipeline_id=PIPELINE_ID):
         f"/_apis/pipelines/{pipeline_id}/runs?api-version=7.1"
     )
 
-    response = requests.get(
-        url,
-        headers=headers,
-        timeout=REQUEST_TIMEOUT
-    )
+    response = requests.get(url, headers=headers, timeout=REQUEST_TIMEOUT)
 
     response.raise_for_status()
 
@@ -36,6 +31,22 @@ def get_latest_run(pipeline_id=PIPELINE_ID):
 
     return data["value"][0]
 
+
+def get_pipeline_runs(pipeline_id):
+    url = (
+        f"https://dev.azure.com/{ORGANIZATION}/{PROJECT}"
+        f"/_apis/pipelines/{pipeline_id}/runs?api-version=7.1"
+    )
+
+    response = requests.get(url, headers=headers, timeout=REQUEST_TIMEOUT)
+
+    response.raise_for_status()
+
+    data = response.json()
+
+    return data["value"]
+
+
 def get_pipeline_run(pipeline_id, run_id):
     url = (
         f"https://dev.azure.com/{ORGANIZATION}/{PROJECT}"
@@ -43,15 +54,12 @@ def get_pipeline_run(pipeline_id, run_id):
         f"?api-version=7.1"
     )
 
-    response = requests.get(
-        url,
-        headers=headers,
-        timeout=REQUEST_TIMEOUT
-    )
+    response = requests.get(url, headers=headers, timeout=REQUEST_TIMEOUT)
 
     response.raise_for_status()
 
     return response.json()
+
 
 def get_run_logs(run_id, pipeline_id=PIPELINE_ID):
     url = (
@@ -60,16 +68,11 @@ def get_run_logs(run_id, pipeline_id=PIPELINE_ID):
         f"?api-version=7.1"
     )
 
-    response = requests.get(
-        url,
-        headers=headers,
-        timeout=REQUEST_TIMEOUT
-    )
+    response = requests.get(url, headers=headers, timeout=REQUEST_TIMEOUT)
 
     response.raise_for_status()
 
     return response.json()["logs"]
-
 
 
 def get_run_timeline(build_id):
@@ -79,12 +82,8 @@ def get_run_timeline(build_id):
         f"?api-version=7.1"
     )
 
-    response = requests.get(
-        url,
-        headers=headers,
-        timeout=REQUEST_TIMEOUT
-    )
-    
+    response = requests.get(url, headers=headers, timeout=REQUEST_TIMEOUT)
+
     response.raise_for_status()
 
     return response.json()
@@ -101,11 +100,7 @@ def get_failed_task_log(timeline):
 def get_log_content(log):
     log_url = log["url"] + "?$expand=signedContent&api-version=7.1"
 
-    response = requests.get(
-        log_url,
-        headers=headers,
-        timeout=REQUEST_TIMEOUT
-    )
+    response = requests.get(log_url, headers=headers, timeout=REQUEST_TIMEOUT)
 
     response.raise_for_status()
 
@@ -113,10 +108,7 @@ def get_log_content(log):
 
     signed_url = log_data["signedContent"]["url"]
 
-    content_response = requests.get(
-        signed_url,
-        timeout=REQUEST_TIMEOUT
-    )
+    content_response = requests.get(signed_url, timeout=REQUEST_TIMEOUT)
 
     content_response.raise_for_status()
 
@@ -149,20 +141,13 @@ def find_failure_log(logs):
 def get_all_pipelines():
     url = f"https://dev.azure.com/{ORGANIZATION}/{PROJECT}/_apis/build/definitions"
 
-    params = {
-        "includeLatestBuilds": "true",
-        "$top": 100,
-        "api-version": "7.1"
-    }
+    params = {"includeLatestBuilds": "true", "$top": 100, "api-version": "7.1"}
 
     pipelines = []
 
     while True:
         response = requests.get(
-            url,
-            headers=headers,
-            params=params,
-            timeout=REQUEST_TIMEOUT
+            url, headers=headers, params=params, timeout=REQUEST_TIMEOUT
         )
 
         response.raise_for_status()
@@ -180,6 +165,7 @@ def get_all_pipelines():
 
     return pipelines
 
+
 def format_pipeline_data(pipelines):
     formatted_pipelines = []
 
@@ -191,15 +177,17 @@ def format_pipeline_data(pipelines):
                 "run_id": latest_build["id"],
                 "run_name": latest_build["buildNumber"],
                 "status": latest_build["status"],
-                "result": latest_build.get("result")
+                "result": latest_build.get("result"),
             }
         else:
             latest_run = None
 
-        formatted_pipelines.append({
-            "pipeline_id": pipeline["id"],
-            "pipeline_name": pipeline["name"],
-            "latest_run": latest_run
-        })
+        formatted_pipelines.append(
+            {
+                "pipeline_id": pipeline["id"],
+                "pipeline_name": pipeline["name"],
+                "latest_run": latest_run,
+            }
+        )
 
     return formatted_pipelines

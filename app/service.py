@@ -6,6 +6,7 @@ from app.azure_devops import (
     get_all_pipelines,
     format_pipeline_data,
     get_pipeline_run,
+    get_pipeline_runs,
 )
 
 from app.analyzer import analyze_log
@@ -242,3 +243,7 @@ def analyze_selected_run(pipeline_id, run_id):
 def get_pipeline_overview():
     pipelines = get_all_pipelines()
     return format_pipeline_data(pipelines)
+
+
+def get_pipeline_run_history(pipeline_id):
+    return get_pipeline_runs(pipeline_id)
