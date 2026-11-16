@@ -231,7 +231,7 @@ button:hover {
   font-size: 12px;
 }
 
-.history-card p:nth-of-type(4) {
+.history-card .history-evidence {
   background: #101218;
   border: 1px solid #2a2e39;
   border-radius: 6px;
@@ -437,4 +437,9 @@ button:hover {
 .run-card.selected {
   border: 1px solid #78bdff;
   box-shadow: 0 0 0 1px #78bdff;
+}
+
+.analyze-selected-button {
+  display: block;
+  margin-top: 18px;
 }

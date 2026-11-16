@@ -255,28 +255,32 @@ function App() {
             ) : pipelineRuns.length === 0 ? (
               <p>No runs found for this pipeline.</p>
             ) : (
-              <div className="runs-grid">
-                {pipelineRuns.map((run) => (
-                  <div
-                    className={`run-card ${
-                      selectedRun?.id === run.id ? "selected" : ""
-                    }`}
-                    key={run.id}
-                    onClick={() => setSelectedRun(run)}
-                  >
-                    <h3>{run.name}</h3>
-                    <p>Run ID: {run.id}</p>
-                    <p>State: {run.state}</p>
-                    <p>Result: {run.result || "Not available"}</p>
-                  </div>
-                ))}
+              <>
+                <div className="runs-grid">
+                  {pipelineRuns.map((run) => (
+                    <div
+                      className={`run-card ${
+                        selectedRun?.id === run.id ? "selected" : ""
+                      }`}
+                      key={run.id}
+                      onClick={() => setSelectedRun(run)}
+                    >
+                      <h3>{run.name}</h3>
+                      <p>Run ID: {run.id}</p>
+                      <p>State: {run.state}</p>
+                      <p>Result: {run.result || "Not available"}</p>
+                    </div>
+                  ))}
+                </div>
+
                 <button
+                  className="analyze-selected-button"
                   onClick={analyzeSelectedRun}
                   disabled={!selectedRun || loading}
                 >
                   {loading ? "ANALYZING..." : "ANALYZE SELECTED RUN"}
                 </button>
-              </div>
+              </>
             )}
           </section>
         )}
@@ -368,6 +372,7 @@ function App() {
 
         <section className="history-section">
           <h2>Analysis History</h2>
+
           {historyLoading ? (
             <p>Loading analysis history...</p>
           ) : history.length === 0 ? (
@@ -376,10 +381,12 @@ function App() {
             history.slice(0, 5).map((item) => (
               <div className="history-card" key={item.id}>
                 <h3>{item.run_name}</h3>
+                <p>Pipeline: {item.pipeline_name}</p>
+                <p>Pipeline ID: {item.pipeline_id}</p>
                 <p>Status: {item.status}</p>
                 <p>Category: {item.category}</p>
                 <p>Pattern: {item.matched_pattern}</p>
-                <p>Evidence: {item.evidence}</p>
+                <p className="history-evidence">Evidence: {item.evidence}</p>
                 <p>Analyzed at: {item.analyzed_at}</p>
               </div>
             ))
