@@ -16,6 +16,9 @@ def analyze_log(log: str) -> dict:
             "is missing from the environment",
             "unable to resolve dependency tree",
             "no matching version found",
+            "could not locate the requested wheel",
+            "no artifact matching",
+            "required library from the configured artifact repository",
         ],
         "Authentication": [
             "authentication failed",
@@ -27,6 +30,9 @@ def analyze_log(log: str) -> dict:
             "access token has expired",
             "denied: requested access to the resource is denied",
             "401 unauthorized",
+            "service principal was rejected",
+            "identity provider refused to issue an access token",
+            "federated identity assertion was not accepted",
         ],
         "Network": [
             "connection timed out",
@@ -37,6 +43,9 @@ def analyze_log(log: str) -> dict:
             "no such host",
             "cannot connect to the docker daemon",
             "econnrefused",
+            "could not establish a route",
+            "closed the tcp session before returning",
+            "returned servfail",
         ],
         "Build": [
             "build failed",
@@ -48,18 +57,21 @@ def analyze_log(log: str) -> dict:
             "copy failed: file not found in build context",
             "unknown instruction:",
             "missing script:",
-            "error ts"
+            "error ts",
+            "compiler stopped while parsing",
+            "linker could not resolve external symbols",
+            "resource generation task terminated with exit code",
         ],
     }
 
     generic_summaries = [
-    "build failed",
-    "compilation failed",
+        "build failed",
+        "compilation failed",
     ]
 
-    
     best_match = None
     best_priority = (-1, -1, -1, -1)
+    unknown_evidence = None
 
     for line_number, line in enumerate(lines):
         line_lower = line.lower().strip()
@@ -69,12 +81,18 @@ def analyze_log(log: str) -> dict:
                 severity = 2
             else:
                 severity = 0
-        elif any(marker in line_lower for marker in ("error:", "##[error]", "fatal:", "##[fatal]")):
+        elif any(
+            marker in line_lower
+            for marker in ("error:", "##[error]", "fatal:", "##[fatal]")
+        ):
             severity = 2
         elif any(marker in line_lower for marker in ("##[warning]", "##[section]")):
             severity = 0
         else:
             severity = 1
+
+        if severity == 2:
+            unknown_evidence = line
 
         if severity == 0:
             continue
@@ -85,10 +103,10 @@ def analyze_log(log: str) -> dict:
                     diagnostic_score = 0 if keyword in generic_summaries else 1
 
                     priority = (
-                    severity,
-                    diagnostic_score,
-                    line_number,
-                    len(keyword),
+                        severity,
+                        diagnostic_score,
+                        line_number,
+                        len(keyword),
                     )
 
                     if priority > best_priority:
@@ -106,4 +124,5 @@ def analyze_log(log: str) -> dict:
     return {
         "category": "Unknown",
         "matched_pattern": None,
+        "evidence": unknown_evidence,
     }

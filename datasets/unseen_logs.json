@@ -1,0 +1,62 @@
+[
+    {
+        "id": 1,
+        "category": "Dependency",
+        "reason": "The package feed does not contain the requested artifact.",
+        "log": "2026-11-16T11:20:10Z ERROR: Package feed returned no artifact matching the requested library version."
+    },
+    {
+        "id": 2,
+        "category": "Dependency",
+        "reason": "A required library cannot be retrieved from the configured repository.",
+        "log": "2026-11-16T11:21:15Z ERROR: Unable to retrieve the required library from the configured artifact repository."
+    },
+    {
+        "id": 3,
+        "category": "Authentication",
+        "reason": "The identity provider refuses to issue an access token.",
+        "log": "2026-11-16T11:22:20Z ERROR: Identity provider refused to issue an access token for the pipeline application."
+    },
+    {
+        "id": 4,
+        "category": "Authentication",
+        "reason": "The federated identity assertion is not accepted.",
+        "log": "2026-11-16T11:23:25Z ERROR: Federated identity assertion was not accepted by the configured identity provider."
+    },
+    {
+        "id": 5,
+        "category": "Network",
+        "reason": "The agent loses its TCP session while communicating with the registry.",
+        "log": "2026-11-16T11:24:30Z ERROR: Remote registry closed the TCP session before returning the requested data."
+    },
+    {
+        "id": 6,
+        "category": "Network",
+        "reason": "DNS resolution fails with a server error.",
+        "log": "2026-11-16T11:25:35Z ERROR: DNS lookup for registry.internal returned SERVFAIL."
+    },
+    {
+        "id": 7,
+        "category": "Build",
+        "reason": "The linker cannot resolve required symbols when generating the executable.",
+        "log": "2026-11-16T11:26:40Z ERROR: Linker could not resolve external symbols while generating the application executable."
+    },
+    {
+        "id": 8,
+        "category": "Build",
+        "reason": "The resource generation task exits unsuccessfully.",
+        "log": "2026-11-16T11:27:45Z ERROR: Resource generation task terminated with exit code 7."
+    },
+    {
+        "id": 9,
+        "category": "Unknown",
+        "reason": "An unfamiliar deployment metadata inconsistency.",
+        "log": "2026-11-16T11:28:50Z ERROR: Release orchestrator entered an unrecoverable state after receiving contradictory deployment metadata."
+    },
+    {
+        "id": 10,
+        "category": "Unknown",
+        "reason": "An unfamiliar worker process consistency failure.",
+        "log": "2026-11-16T11:29:55Z FATAL: Worker process terminated after exceeding its internal consistency limit."
+    }
+]

@@ -1,0 +1,32 @@
+[
+    {
+        "id": 1,
+        "category": "Dependency",
+        "reason": "The artifact resolver cannot locate the required package.",
+        "log": "2026-11-16T10:15:21Z ERROR: Artifact resolver could not locate the requested wheel in any configured index."
+    },
+    {
+        "id": 2,
+        "category": "Authentication",
+        "reason": "The service principal is rejected during token exchange.",
+        "log": "2026-11-16T10:16:10Z ERROR: The service principal was rejected during token exchange."
+    },
+    {
+        "id": 3,
+        "category": "Network",
+        "reason": "The build agent cannot establish a route to the remote registry.",
+        "log": "2026-11-16T10:17:05Z ERROR: The agent could not establish a route to the package registry."
+    },
+    {
+        "id": 4,
+        "category": "Build",
+        "reason": "The compiler encounters invalid syntax in the application source.",
+        "log": "2026-11-16T10:18:32Z ERROR: The compiler stopped while parsing an unexpected symbol in Program.cs."
+    },
+    {
+        "id": 5,
+        "category": "Unknown",
+        "reason": "An unfamiliar deployment initialization failure with no identifiable root cause.",
+        "log": "2026-11-16T10:19:44Z ERROR: Deployment bootstrap terminated because the runtime reported an unsupported environment state."
+    }
+]

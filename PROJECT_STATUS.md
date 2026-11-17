@@ -2,7 +2,7 @@
 
 ## Azure DevOps Pipeline Failure Analyzer — Project Handoff / Status
 
-**Last updated:** 2026-11-14  
+**Last updated:** 2026-11-17  
 **Owner:** Anish Singh  
 **Project path:** `D:\Pipeline-Failure-Analyzer`  
 **GitHub:**  
@@ -25,7 +25,7 @@ When continuing from this file:
 - Do not unnecessarily polish or restructure working code when the current task is a new feature.
 - Keep postponed improvements as backlog items rather than derailing the current milestone.
 
-**Current priority:** Commit and push the completed interactive multi-pipeline dashboard milestone. After that, validate the application with an additional real Azure DevOps pipeline and continue preparing for the mid-semester report.
+**Current priority:** Complete the analyzer improvement checkpoint: review the changes, save this status document, stage the intended files, commit and push. After that, continue validating the analyzer and prepare for the mid-semester report.
 
 ---
 
@@ -173,6 +173,8 @@ D:\Pipeline-Failure-Analyzer
 |
 +-- datasets/
 |   +-- pipeline_logs.json
+|   +-- challenge_logs.json
+|   +-- unseen_logs.json
 |
 +-- migrations/
 |   +-- 001_add_pipeline_identity.sql
@@ -183,6 +185,7 @@ D:\Pipeline-Failure-Analyzer
 +-- PROJECT_STATUS.md
 +-- requirements.txt
 +-- evaluate_dataset.py
++-- test_challenge.py
 |
 +-- frontend/
     +-- .gitignore
@@ -258,6 +261,26 @@ Backend URL:
 http://127.0.0.1:8000
 ```
 
+### Testing
+
+Run the complete Python test suite:
+
+```powershell
+pytest
+```
+
+Run the main analyzer evaluation:
+
+```powershell
+python evaluate_dataset.py
+```
+
+Run the additional challenge evaluation:
+
+```powershell
+python test_challenge.py
+```
+
 ---
 
 ## 6. Git / GitHub status
@@ -299,19 +322,20 @@ a3f14a8 Add multi-pipeline overview endpoint and tests
 3749568 Add selected pipeline run analysis
 ```
 
-Later analyzer, evaluation, reliability, and database improvements were also committed.
+Later analyzer, evaluation, reliability, database, and frontend improvements were also committed.
 
 ### Latest confirmed committed checkpoint
 
 ```text
-Commit: 3749568
-Message: Add selected pipeline run analysis
+Commit: 1868d15
+Message: Display pipeline details in analysis history
 Branch: main
+Remote: origin/main
 ```
 
-The PostgreSQL pipeline identity migration and related implementation were subsequently completed and are part of the working baseline.
+The latest confirmed push succeeded, and the working tree was clean at that checkpoint.
 
-### Current uncommitted work — November 14, 2026
+### Current uncommitted work — November 17, 2026
 
 The latest `git status` showed:
 
@@ -320,113 +344,63 @@ On branch main
 Your branch is up to date with 'origin/main'.
 
 Changes not staged for commit:
-    modified: app/azure_devops.py
-    modified: app/main.py
-    modified: app/service.py
-    modified: frontend/src/App.css
-    modified: frontend/src/App.jsx
+    modified: app/analyzer.py
+    modified: tests/test_analyzer.py
+
+Untracked files:
+    datasets/challenge_logs.json
+    datasets/unseen_logs.json
+    test_challenge.py
+
+no changes added to commit
 ```
 
-`PROJECT_STATUS.md` is also being updated as part of the current milestone.
-
-Expected files to stage for the next commit:
+The latest `git diff --stat` for tracked files showed:
 
 ```text
-app/azure_devops.py
-app/main.py
-app/service.py
-frontend/src/App.css
-frontend/src/App.jsx
+app/analyzer.py        |  39 ++++++---
+tests/test_analyzer.py | 214 +++++++++++++++++++++++++++++++++++++++++++++++++
+2 files changed, 243 insertions(+), 10 deletions(-)
+```
+
+The three untracked files are not included in `git diff --stat`.
+
+### Files intended for the next analyzer commit
+
+```text
+app/analyzer.py
+tests/test_analyzer.py
+datasets/challenge_logs.json
+datasets/unseen_logs.json
+test_challenge.py
 PROJECT_STATUS.md
 ```
 
-The five application files implement the interactive multi-pipeline dashboard and its backend run-history endpoint.
+The challenge datasets and script should be tracked so that the additional evaluation can be reproduced on another machine.
 
-**Do not assume the current working tree is unchanged. Run `git status` again before staging.**
+**Do not assume the working tree is unchanged. Run `git status` again before staging.**
 
-### Latest validation before the next commit
+### Previous dashboard milestone
 
-The user ran:
+The interactive multi-pipeline dashboard was committed and pushed before the current analyzer work.
 
-```powershell
-pytest
-```
-
-Result:
-
-```text
-116 passed in 4.02s
-```
-
-The user also ran:
-
-```powershell
-git diff --check
-```
-
-No whitespace errors were reported.
-
-Git displayed these line-ending warnings for the frontend files:
-
-```text
-LF will be replaced by CRLF the next time Git touches it
-```
-
-These are line-ending warnings, not whitespace errors or failed checks.
-
-The user also ran:
-
-```powershell
-git diff --stat
-```
-
-Result:
-
-```text
-app/azure_devops.py  |  88 ++++++-------
-app/main.py          |  37 ++++--
-app/service.py       |   5 +
-frontend/src/App.css | 175 ++++++++++++++++++++++++-
-frontend/src/App.jsx | 364 ++++++++++++++++++++++++++++++++++++++++-----------
-5 files changed, 535 insertions(+), 134 deletions(-)
-```
-
-The production build was also successful:
-
-```powershell
-cd frontend
-npm run build
-```
-
-Result:
-
-```text
-vite v8.3.0 building client environment for production...
-✓ 17 modules transformed.
-computing gzip size...
-dist/index.html                   0.45 kB │ gzip:  0.29 kB
-dist/assets/index-BWou4SIU.css    4.97 kB │ gzip:  1.37 kB
-dist/assets/index-BmUgtvgH.js   226.92 kB │ gzip: 70.26 kB
-
-✓ built in 1.90s
-```
-
-The frontend `dist/` directory is ignored by Git.
+The dashboard changes are not part of the current uncommitted analyzer checkpoint.
 
 ### Next Git actions
 
 After saving this updated status file:
 
-1. Check `git status`.
-2. Stage the five application files and `PROJECT_STATUS.md`.
-3. Review the staged summary and whitespace.
-4. Commit.
-5. Push to `origin/main`.
+1. Run `git status`.
+2. Review the final changes.
+3. Stage only the six intended analyzer/status files.
+4. Review the staged summary and whitespace.
+5. Commit.
+6. Push to `origin/main`.
 
 Suggested commit message:
 
 ```text
-Add interactive pipeline and run selection dashboard
+Improve analyzer coverage and false-positive handling
 ```
 
 Do not reset or rewrite previous commits.
@@ -593,7 +567,88 @@ Specific diagnostic matches are preferred over generic summaries when severity i
 
 This remains a deliberately simple heuristic, not general semantic understanding of logs.
 
-Do not unnecessarily rewrite the analyzer while working on multi-pipeline support.
+### Additional patterns added — November 17, 2026
+
+The analyzer has been expanded with additional diagnostic patterns.
+
+**Dependency:**
+
+```text
+could not locate the requested wheel
+no artifact matching
+required library from the configured artifact repository
+```
+
+**Authentication:**
+
+```text
+service principal was rejected
+identity provider refused to issue an access token
+federated identity assertion was not accepted
+```
+
+**Network:**
+
+```text
+could not establish a route
+closed the tcp session before returning
+returned servfail
+```
+
+**Build:**
+
+```text
+compiler stopped while parsing
+linker could not resolve external symbols
+resource generation task terminated with exit code
+```
+
+The exact matching strings are maintained in `app/analyzer.py`.
+
+### Unknown failure evidence
+
+Previously, an Unknown result did not preserve a relevant error line.
+
+The analyzer now tracks error-severity evidence:
+
+```python
+if severity == 2:
+    unknown_evidence = line
+```
+
+If no known pattern matches, the returned result now includes:
+
+```python
+{
+    "category": "Unknown",
+    "matched_pattern": None,
+    "evidence": unknown_evidence
+}
+```
+
+This allows the dashboard or API consumer to display an actual error line even when the analyzer cannot identify its category.
+
+**Current limitation:** `unknown_evidence` retains the last severity-2 line encountered, not necessarily the most diagnostically useful line. This is acceptable for the current baseline and can be improved later.
+
+### Pattern specificity and false-positive handling
+
+Some newly introduced patterns initially matched overly broad phrases.
+
+The following were narrowed after negative tests exposed false positives:
+
+| Earlier pattern | Current pattern |
+|---|---|
+| `dns lookup` | `returned servfail` |
+| `closed the tcp session` | `closed the tcp session before returning` |
+| `resource generation task terminated` | `resource generation task terminated with exit code` |
+
+The intention is to avoid classifying successful operations as failures merely because their wording appears in an error message.
+
+Severity handling is also tested. An INFO line containing a known failure phrase should not override a separate ERROR line whose failure is not recognized by the current rules.
+
+This is still phrase-based classification. It does not understand arbitrary quoted text or fully interpret the semantic context of every log line.
+
+Do not unnecessarily rewrite the analyzer while working on unrelated features.
 
 ---
 
@@ -1291,7 +1346,7 @@ The user specifically confirmed that:
 - The button below the runs grid analyzes the currently selected run, not necessarily the first run displayed.
 - Analyze Again continues to work.
 
-The frontend multi-pipeline milestone is therefore functionally complete for the current one-pipeline Azure DevOps environment.
+The frontend multi-pipeline milestone is functionally complete for the current one-pipeline Azure DevOps environment.
 
 ### Remaining frontend validation
 
@@ -1557,7 +1612,7 @@ This confirms that the selected-run analysis path successfully saves pipeline id
 
 ## 18. Current testing and evaluation
 
-### Latest full test result — November 14, 2026
+### Latest full test result — November 17, 2026
 
 The user ran:
 
@@ -1572,19 +1627,128 @@ Result:
 platform win32 -- Python 3.13.15, pytest-9.1.1, pluggy-1.6.0
 rootdir: D:\Pipeline-Failure-Analyzer
 plugins: anyio-4.15.1
-collected 116 items
+collected 136 items
 
-tests\test_analyzer.py .......................................                                              [ 33%]
-tests\test_azure_devops.py ..                                                                               [ 35%]
-tests\test_database.py ..                                                                                   [ 37%]
-tests\test_dataset.py ......................................................                                [ 83%]
-tests\test_main.py .......                                                                                  [ 89%]
+tests\test_analyzer.py ...........................................................                          [ 43%]
+tests\test_azure_devops.py ..                                                                               [ 44%]
+tests\test_database.py ..                                                                                   [ 46%]
+tests\test_dataset.py ......................................................                                [ 86%]
+tests\test_main.py .......                                                                                  [ 91%]
 tests\test_service.py ............                                                                          [100%]
 
-116 passed in 4.02s
+136 passed in 5.85s
 ```
 
-All 116 automated tests passed.
+All 136 automated tests passed.
+
+### Main evaluation dataset
+
+The user ran:
+
+```powershell
+python evaluate_dataset.py
+```
+
+Result:
+
+```text
+Total examples: 54
+Correct predictions: 54
+Incorrect predictions: 0
+Accuracy: 100.00%
+
+Category-wise accuracy:
+Dependency: 10/10 (100.00%)
+Authentication: 10/10 (100.00%)
+Network: 10/10 (100.00%)
+Build: 10/10 (100.00%)
+Unknown: 14/14 (100.00%)
+
+Classification metrics:
+Category          Precision      Recall         F1-score
+Dependency        100.00         100.00         100.00
+Authentication    100.00         100.00         100.00
+Network           100.00         100.00         100.00
+Build             100.00         100.00         100.00
+Unknown           100.00         100.00         100.00
+
+Macro Average:
+Precision: 100.00%
+Recall:    100.00%
+F1-score:  100.00%
+
+Misclassified examples:
+No misclassified examples.
+```
+
+The result applies only to the current 54 curated synthetic examples, not a representative sample of real enterprise pipeline logs.
+
+### Additional challenge dataset
+
+Two additional datasets are now present:
+
+```text
+datasets/challenge_logs.json
+datasets/unseen_logs.json
+```
+
+`challenge_logs.json` contains five examples, one per category.
+
+`unseen_logs.json` contains ten examples, two per category.
+
+The additional evaluation script is:
+
+```text
+test_challenge.py
+```
+
+It loads `datasets/unseen_logs.json`, calls `analyze_log()` for each example, and prints:
+
+- Example ID.
+- Expected category.
+- Predicted category.
+- Matched pattern.
+- Evidence.
+
+Latest result from:
+
+```powershell
+python test_challenge.py
+```
+
+All ten examples received their expected category:
+
+| Category | Correct | Total |
+|---|---:|---:|
+| Dependency | 2 | 2 |
+| Authentication | 2 | 2 |
+| Network | 2 | 2 |
+| Build | 2 | 2 |
+| Unknown | 2 | 2 |
+| **Total** | **10** | **10** |
+
+The Unknown examples remained Unknown and retained their error evidence.
+
+**Important evaluation qualification:** The challenge examples were created during development, and analyzer rules were subsequently adjusted against them. They are useful regression/challenge examples, but they are no longer an independent unseen holdout set. Do not combine their result with the 54-example main dataset and claim independent real-world accuracy.
+
+### False-positive regression tests
+
+Additional tests were added to verify that broad phrases do not incorrectly classify successful operations as failures.
+
+The tests include:
+
+- A successful DNS lookup mentioned in an error line does not trigger Network classification.
+- A TCP session that closes normally after successful data retrieval does not trigger Network classification.
+- A resource-generation task that completed successfully does not trigger Build classification.
+- A known Authentication phrase in an INFO line does not override an unrelated ERROR line.
+- A known linker phrase in an INFO line does not override an unrelated ERROR line.
+- A known Dependency phrase in an INFO line does not override an unrelated ERROR line.
+- A known federated-identity phrase in an INFO line does not override an unrelated ERROR line.
+- An Unknown failure retains the relevant error evidence.
+
+The analyzer-specific test file currently contains 59 tests, all passing as part of the full suite.
+
+These tests validate specific rule and severity-selection behaviour. They do not mean that the analyzer understands every possible semantic context in arbitrary logs.
 
 ### Frontend production build — November 14, 2026
 
@@ -1608,11 +1772,11 @@ dist/assets/index-BmUgtvgH.js   226.92 kB │ gzip: 70.26 kB
 ✓ built in 1.90s
 ```
 
-Production build succeeded.
+Production build succeeded before the current analyzer-only changes. No frontend files have been changed in the current analyzer checkpoint.
 
-### Git whitespace check — November 14, 2026
+### Git whitespace check — previous dashboard checkpoint
 
-The user ran:
+The user previously ran:
 
 ```powershell
 git diff --check
@@ -1620,22 +1784,18 @@ git diff --check
 
 No whitespace errors were reported.
 
-Git displayed LF-to-CRLF warnings for:
-
-```text
-frontend/src/App.css
-frontend/src/App.jsx
-```
-
-These are line-ending warnings, not failed checks.
+Git displayed LF-to-CRLF warnings for frontend files. These are line-ending warnings, not failed checks.
 
 ### Current validation summary
 
-| Check | Result |
+| Check | Latest result |
 |---|---|
-| Python automated tests | 116 passed |
-| Frontend production build | Passed |
-| Git whitespace check | No whitespace errors |
+| Python automated tests | 136 passed |
+| Main evaluation dataset | 54/54 correct |
+| Main dataset macro precision/recall/F1 | 100% |
+| Additional challenge dataset | 10/10 correct |
+| Analyzer-specific tests | 59 passed |
+| Frontend production build | Passed November 14 |
 | Manual pipeline overview test | Passed |
 | Manual pipeline run-history test | Passed |
 | Manual failed-run analysis | Passed |
@@ -1643,32 +1803,6 @@ These are line-ending warnings, not failed checks.
 | Analyze Again | Passed |
 | Pipeline refresh | Passed |
 | Pipeline/run selection | Passed |
-
-### Evaluation dataset
-
-Latest evaluation:
-
-```text
-Total examples: 54
-Correct predictions: 54
-Incorrect predictions: 0
-Accuracy: 100.00%
-```
-
-The evaluation script reports:
-
-- Overall accuracy.
-- Category-wise accuracy.
-- Precision.
-- Recall.
-- F1-score.
-- Macro-average metrics.
-
-Important qualification:
-
-- The 100% result applies only to the current 54 curated synthetic examples.
-- These are controlled test cases, not a representative sample of real enterprise pipeline logs.
-- Do not present this result as 100% real-world accuracy.
 
 ---
 
@@ -1722,6 +1856,8 @@ These are intentionally postponed.
 - Improve classification logic based on evaluation findings.
 - Eventually add more intelligent analysis.
 - Consider handling multiple failure indicators more intelligently.
+- Improve how Unknown evidence is selected; currently it retains the last severity-2 line.
+- Add a genuinely independent evaluation dataset that is not used to tune the rules.
 
 ### Azure DevOps integration
 
@@ -1791,7 +1927,6 @@ These are intentionally postponed.
 [✓] Expanded analyzer regression tests
 [✓] Evaluation dataset expanded to 54 examples
 [✓] Evaluation metrics: precision, recall, F1-score and macro average
-[✓] Full test suite: 116 passed
 [✓] Azure DevOps pipeline definitions retrieval
 [✓] Pipeline metadata formatting
 [✓] Pipeline overview service
@@ -1825,11 +1960,14 @@ These are intentionally postponed.
 [✓] Pipeline section refresh without full-page reload
 [✓] Analyze Again functionality verified
 [✓] Manual frontend interaction tests completed
-[✓] Full test suite: 116 passed on November 14
-[✓] Frontend production build passed on November 14
-[✓] Git diff --check passed without whitespace errors
-[ ] Update and save current PROJECT_STATUS.md
-[ ] Commit and push interactive multi-pipeline dashboard milestone
+[✓] Full test suite: 136 passed on November 17
+[✓] Main analyzer evaluation: 54/54 correct
+[✓] Additional challenge evaluation: 10/10 correct
+[✓] Analyzer false-positive regression tests
+[✓] Unknown failure evidence preservation
+[✓] Dashboard milestone committed and pushed
+[ ] Save updated PROJECT_STATUS.md
+[ ] Commit and push analyzer improvements and challenge datasets
 [ ] Create and test an additional Azure DevOps pipeline
 [ ] Validate actual multi-pipeline behavior
 [ ] Enterprise-like multi-stage demo pipeline
@@ -2031,19 +2169,39 @@ The implementation includes:
 
 The user manually tested the available runs and confirmed that both failed and successful run flows work.
 
-The full Python test suite and frontend production build both passed on November 14, 2026.
+The dashboard milestone was subsequently committed and pushed. The latest confirmed commit is `1868d15`, which includes the later history display improvement.
+
+### Current milestone: Analyzer coverage and false-positive improvements
+
+The analyzer has been expanded with additional patterns for Dependency, Authentication, Network, and Build failures.
+
+Unknown failures now retain error evidence.
+
+Overly broad patterns were narrowed after negative tests exposed false-positive risks.
+
+Additional regression tests and challenge datasets were added.
+
+Latest verification:
+
+```text
+Full Python test suite: 136 passed
+Main evaluation dataset: 54/54 correct
+Additional challenge dataset: 10/10 correct
+```
+
+The challenge dataset is development data that has been used to tune the rules; it is not an independent validation set.
 
 ### Immediate next steps
 
 1. Save this updated `PROJECT_STATUS.md`.
 2. Run `git status`.
-3. Confirm that the five application files and this status document are the expected changes.
-4. Stage the six files.
+3. Review the analyzer and test changes.
+4. Stage the two modified files, two challenge datasets, the challenge evaluation script, and this status document.
 5. Review the staged changes.
 6. Commit using:
 
 ```text
-Add interactive pipeline and run selection dashboard
+Improve analyzer coverage and false-positive handling
 ```
 
 7. Push to `origin/main`.
@@ -2102,10 +2260,25 @@ Current checkpoint:
 Rule-based analyzer
     |
     v
-Evaluation dataset: 54 examples
+Main evaluation dataset: 54 examples
     |
     v
-116 automated tests passing
+Additional challenge dataset: 10 examples
+    |
+    v
+136 automated tests passing
+    |
+    v
+Main dataset: 54/54 correct
+    |
+    v
+Challenge dataset: 10/10 correct
+    |
+    v
+Unknown failure evidence preserved
+    |
+    v
+False-positive regression tests passing
     |
     v
 Multi-pipeline overview backend implemented
@@ -2132,10 +2305,10 @@ Pipeline and run selection manually verified
 Failed and successful run handling verified
     |
     v
-Frontend production build passed
+Dashboard milestone committed and pushed
     |
     v
-NEXT: save status file, commit and push dashboard milestone
+NEXT: save status file, commit and push analyzer improvements
     |
     v
 Create another Azure DevOps pipeline
@@ -2208,14 +2381,149 @@ Git diff --check: no whitespace errors
 
 Manual verification included selecting all four currently available runs, analyzing failed and successful runs, switching between selections, refreshing the pipeline overview, and using Analyze Again.
 
-### Git status at this checkpoint
+### Git checkpoint
 
-The dashboard changes have not yet been committed or pushed.
+The dashboard work and subsequent history display improvement were committed and pushed.
 
-The next action is to save this document, stage the five application files and `PROJECT_STATUS.md`, review the staged changes, and commit the milestone.
+Latest confirmed commit:
+
+```text
+1868d15 Display pipeline details in analysis history
+```
+
+---
+
+## 30. Historical checkpoint (2026-11-17) — Analyzer improvements and challenge evaluation
+
+This section records the latest analyzer development work. The changes are currently uncommitted.
+
+### 30.1 Additional diagnostic patterns
+
+Additional patterns were added for Dependency, Authentication, Network, and Build failures.
+
+The additions include wheel/artifact resolution, service principal rejection, identity-provider token issuance, federated identity assertion rejection, route establishment, TCP session closure, DNS SERVFAIL, compiler parsing, linker symbol resolution, and resource generation failures.
+
+### 30.2 Unknown evidence preservation
+
+The analyzer now returns an error evidence line even when no known category matches.
+
+This allows an Unknown result to remain useful for initial troubleshooting.
+
+Current limitation: the selected Unknown evidence is the last severity-2 line, not necessarily the most useful diagnostic line.
+
+### 30.3 False-positive pattern tightening
+
+Three patterns were narrowed after tests demonstrated that broad wording could match successful operations:
+
+```text
+dns lookup
+    -> returned servfail
+
+closed the tcp session
+    -> closed the tcp session before returning
+
+resource generation task terminated
+    -> resource generation task terminated with exit code
+```
+
+### 30.4 Additional regression tests
+
+The analyzer test file now contains 59 tests.
+
+The new tests cover:
+
+- Unknown error evidence.
+- Additional Dependency patterns.
+- Additional Authentication patterns.
+- Additional Network patterns.
+- Additional Build patterns.
+- Successful DNS/TCP/resource-generation operations.
+- INFO messages containing known failure phrases.
+- Correct selection of actual ERROR evidence over unrelated INFO examples.
+
+### 30.5 Additional datasets
+
+Two datasets were added:
+
+```text
+datasets/challenge_logs.json
+datasets/unseen_logs.json
+```
+
+`challenge_logs.json` contains five examples, one per category.
+
+`unseen_logs.json` contains ten examples, two per category.
+
+A new script was added:
+
+```text
+test_challenge.py
+```
+
+It evaluates the examples in `unseen_logs.json` against the analyzer and prints the expected category, predicted category, matched pattern, and evidence.
+
+### 30.6 Latest evaluation
+
+Full test suite:
+
+```text
+136 passed in 5.85s
+```
+
+Main evaluation dataset:
+
+```text
+54 examples
+54 correct
+100.00% accuracy
+```
+
+All five categories achieved 100% precision, recall, and F1-score on this curated synthetic dataset.
+
+Additional challenge evaluation:
+
+```text
+10 examples
+10 correct
+```
+
+Two examples per category were correctly classified.
+
+The challenge examples were created during development and used to guide rule improvements. They are not an independent holdout set and should not be presented as proof of 100% real-world accuracy.
+
+### 30.7 Current Git state
+
+Latest known state:
+
+```text
+Branch: main
+Remote: origin/main
+Working tree: analyzer changes not yet committed
+```
+
+Modified:
+
+```text
+app/analyzer.py
+tests/test_analyzer.py
+```
+
+Untracked:
+
+```text
+datasets/challenge_logs.json
+datasets/unseen_logs.json
+test_challenge.py
+```
+
+The updated `PROJECT_STATUS.md` must also be staged.
+
+### 30.8 Next action
+
+Save this updated status document, review the final changes, stage the six intended files, and commit/push the analyzer improvement milestone.
 
 Suggested commit:
 
 ```text
-Add interactive pipeline and run selection dashboard
+Improve analyzer coverage and false-positive handling
 ```
