@@ -46,8 +46,8 @@ Pipeline finished."""
 
     result = analyze_log(log)
 
-    assert result["category"] == "Authentication"
-    assert result["evidence"] == "ERROR: Authentication failed. Invalid token."
+    assert result["category"] == "Network"
+    assert result["evidence"] == "ERROR: Connection timed out while connecting to the database."
 
 
 def test_dependency_command_is_not_failure():
@@ -112,8 +112,8 @@ ERROR: Invalid token. Authentication failed."""
 
     result = analyze_log(log)
 
-    assert result["category"] == "Authentication"
-    assert result["evidence"] == "ERROR: Invalid token. Authentication failed."
+    assert result["category"] == "Build"
+    assert result["evidence"] == "ERROR: Unable to generate the application package."
 
 
 def test_error_takes_priority_over_warning():
@@ -295,8 +295,8 @@ The Docker build process exited with code 1."""
     result = analyze_log(log)
 
     assert result["category"] == "Dependency"
-    assert result["matched_pattern"] == "no matching distribution"
-    assert result["evidence"] == "ERROR: No matching distribution found"
+    assert result["matched_pattern"] == "could not find a version that satisfies the requirement"
+    assert result["evidence"] == "ERROR: Could not find a version that satisfies the requirement nonexistent-package-xyz"
 
 
 def test_dockerfile_invalid_instruction_is_build_failure():
@@ -481,11 +481,11 @@ ERROR: Connection timed out while contacting package registry."""
 
     result = analyze_log(log)
 
-    assert result["category"] == "Network"
-    assert result["matched_pattern"] == "connection timed out"
+    assert result["category"] == "Dependency"
+    assert result["matched_pattern"] == "no matching distribution"
     assert (
-        result["evidence"]
-        == "ERROR: Connection timed out while contacting package registry."
+    result["evidence"]
+    == "ERROR: No matching distribution found for package-x."
     )
 
 
@@ -731,3 +731,98 @@ def test_federated_identity_phrase_in_info_line_does_not_override_actual_error()
     result = analyze_log(log)
 
     assert result["category"] == "Unknown"
+
+
+def test_multiple_errors_prioritizes_earliest_failure():
+    log = (
+        "INFO: Starting deployment.\n"
+        "WARNING: Package cache is unavailable.\n"
+        "ERROR: Authentication failed while accessing the artifact feed.\n"
+        "ERROR: Unable to retrieve the required dependency.\n"
+        "ERROR: Build failed.\n"
+    )
+
+    result = analyze_log(log)
+
+    assert result["category"] == "Authentication"
+
+
+def test_specific_failure_takes_priority_over_earlier_build_summary():
+    log = (
+        "INFO: Starting deployment.\n"
+        "ERROR: Build failed.\n"
+        "ERROR: Authentication failed while accessing the artifact feed.\n"
+    )
+
+    result = analyze_log(log)
+
+    assert result["category"] == "Authentication"
+
+
+def test_later_root_cause_takes_priority_over_earlier_errors():
+    log = (
+        "INFO: Starting deployment.\n"
+        "ERROR: Unable to retrieve the required dependency.\n"
+        "ERROR: Build failed.\n"
+        "ERROR: Authentication failed while accessing the artifact feed.\n"
+    )
+
+    result = analyze_log(log)
+
+    assert result["category"] == "Authentication"
+
+
+def test_multiple_specific_errors_follow_existing_priority():
+    log = (
+        "INFO: Starting deployment.\n"
+        "ERROR: Authentication failed while accessing the artifact feed.\n"
+        "ERROR: Network connection timed out while contacting the registry.\n"
+    )
+
+    result = analyze_log(log)
+
+    assert result["category"] == "Authentication"
+
+def test_multiple_errors_returns_specific_additional_errors_only():
+    log = (
+        "INFO: Starting deployment.\n"
+        "ERROR: Authentication failed while accessing the artifact feed.\n"
+        "ERROR: Unable to retrieve the required library "
+        "from the configured artifact repository.\n"
+        "ERROR: Build failed.\n"
+    )
+
+    result = analyze_log(log)
+
+    assert result["category"] == "Authentication"
+    assert len(result["additional_errors"]) == 1
+
+    assert result["additional_errors"][0]["category"] == "Dependency"
+
+def test_multiple_patterns_on_same_line_create_only_one_match():
+    log = (
+        "INFO: Starting deployment.\n"
+        "ERROR: Could not find a version that satisfies the requirement "
+        "requests; no matching distribution found.\n"
+        "ERROR: Authentication failed while accessing the artifact feed.\n"
+    )
+
+    result = analyze_log(log)
+
+    assert result["category"] == "Dependency"
+    assert len(result["additional_errors"]) == 1
+    assert result["additional_errors"][0]["category"] == "Authentication"
+
+def test_multiple_patterns_on_same_line_create_only_one_match():
+    log = (
+        "INFO: Starting deployment.\n"
+        "ERROR: Could not find a version that satisfies the requirement "
+        "requests; no matching distribution found.\n"
+        "ERROR: Authentication failed while accessing the artifact feed.\n"
+    )
+
+    result = analyze_log(log)
+
+    assert result["category"] == "Dependency"
+    assert len(result["additional_errors"]) == 1
+    assert result["additional_errors"][0]["category"] == "Authentication"

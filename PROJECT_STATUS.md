@@ -2,7 +2,7 @@
 
 ## Azure DevOps Pipeline Failure Analyzer — Project Handoff / Status
 
-**Last updated:** 2026-11-17  
+**Last updated:** 2026-11-18  
 **Owner:** Anish Singh  
 **Project path:** `D:\Pipeline-Failure-Analyzer`  
 **GitHub:**  
@@ -25,7 +25,7 @@ When continuing from this file:
 - Do not unnecessarily polish or restructure working code when the current task is a new feature.
 - Keep postponed improvements as backlog items rather than derailing the current milestone.
 
-**Current priority:** Complete the analyzer improvement checkpoint: review the changes, save this status document, stage the intended files, commit and push. After that, continue validating the analyzer and prepare for the mid-semester report.
+**Current priority:** Complete the multi-error analyzer checkpoint: review the final changes, save this status document, stage the intended files, commit and push. After that, continue with actual multi-pipeline validation and prepare for the mid-semester report.
 
 ---
 
@@ -53,6 +53,7 @@ The intended features are:
 - Historical analysis storage.
 - Multi-pipeline support.
 - Selected pipeline/run analysis.
+- Multi-error detection.
 - Later, a more intelligent analysis layer.
 - Realistic enterprise-like Azure DevOps pipeline logs for the official demonstration.
 
@@ -87,8 +88,6 @@ This did not change the technical project roadmap.
 ---
 
 ## 4. Current high-level architecture
-
-Current architecture:
 
 ```text
 Azure DevOps
@@ -137,7 +136,9 @@ The backend supports:
 - Saving analysis results with pipeline identity.
 - Returning history with pipeline identity.
 
-The React dashboard now consumes the multi-pipeline endpoints and supports interactive pipeline and run selection.
+The React dashboard consumes the multi-pipeline endpoints and supports interactive pipeline and run selection.
+
+The analyzer now supports a primary failure and additional specific diagnostic matches from the same log.
 
 ---
 
@@ -263,19 +264,17 @@ http://127.0.0.1:8000
 
 ### Testing
 
-Run the complete Python test suite:
-
 ```powershell
 pytest
 ```
 
-Run the main analyzer evaluation:
+Main analyzer evaluation:
 
 ```powershell
 python evaluate_dataset.py
 ```
 
-Run the additional challenge evaluation:
+Additional challenge evaluation:
 
 ```powershell
 python test_challenge.py
@@ -327,80 +326,41 @@ Later analyzer, evaluation, reliability, database, and frontend improvements wer
 ### Latest confirmed committed checkpoint
 
 ```text
-Commit: 1868d15
-Message: Display pipeline details in analysis history
+Commit: 30f510b
+Message: Expand analyzer patterns and add challenge tests
 Branch: main
 Remote: origin/main
 ```
 
-The latest confirmed push succeeded, and the working tree was clean at that checkpoint.
+### Current uncommitted work — November 18, 2026
 
-### Current uncommitted work — November 17, 2026
-
-The latest `git status` showed:
+The following four files are modified and not yet staged:
 
 ```text
-On branch main
-Your branch is up to date with 'origin/main'.
-
-Changes not staged for commit:
-    modified: app/analyzer.py
-    modified: tests/test_analyzer.py
-
-Untracked files:
-    datasets/challenge_logs.json
-    datasets/unseen_logs.json
-    test_challenge.py
-
-no changes added to commit
-```
-
-The latest `git diff --stat` for tracked files showed:
-
-```text
-app/analyzer.py        |  39 ++++++---
-tests/test_analyzer.py | 214 +++++++++++++++++++++++++++++++++++++++++++++++++
-2 files changed, 243 insertions(+), 10 deletions(-)
-```
-
-The three untracked files are not included in `git diff --stat`.
-
-### Files intended for the next analyzer commit
-
-```text
-app/analyzer.py
-tests/test_analyzer.py
-datasets/challenge_logs.json
-datasets/unseen_logs.json
-test_challenge.py
 PROJECT_STATUS.md
+app/analyzer.py
+datasets/pipeline_logs.json
+tests/test_analyzer.py
 ```
 
-The challenge datasets and script should be tracked so that the additional evaluation can be reproduced on another machine.
+The current working tree was verified using `git status`. No changes are staged.
 
-**Do not assume the working tree is unchanged. Run `git status` again before staging.**
+The current changes implement multi-error detection, prevent duplicate matches from the same evidence line, update affected dataset expectations, and document the implementation.
 
-### Previous dashboard milestone
+### Intended next Git actions
 
-The interactive multi-pipeline dashboard was committed and pushed before the current analyzer work.
-
-The dashboard changes are not part of the current uncommitted analyzer checkpoint.
-
-### Next Git actions
-
-After saving this updated status file:
-
-1. Run `git status`.
-2. Review the final changes.
-3. Stage only the six intended analyzer/status files.
-4. Review the staged summary and whitespace.
-5. Commit.
-6. Push to `origin/main`.
+1. Review changes using `git diff`.
+2. Run `git diff --check`.
+3. Stage the four modified files.
+4. Review staged changes using `git diff --cached`.
+5. Run `git diff --cached --check`.
+6. Commit.
+7. Push to `origin/main`.
 
 Suggested commit message:
 
 ```text
-Improve analyzer coverage and false-positive handling
+Add multi-error detection to analyzer
 ```
 
 Do not reset or rewrite previous commits.
@@ -442,7 +402,7 @@ Original pipeline ID:
 
 The project is connected to Azure DevOps through REST API calls.
 
-The current PAT is stored in the terminal environment and has not been pasted into ChatGPT.
+The PAT is stored in the terminal environment and has not been pasted into ChatGPT.
 
 Environment variable:
 
@@ -526,24 +486,16 @@ The analyzer:
 - Splits the log into lines.
 - Converts text to lowercase for matching.
 - Checks predefined failure patterns.
-- Selects a likely failure category.
+- Evaluates line severity.
+- Prefers specific diagnostic matches over generic summaries.
+- Selects the first specific error as the primary failure.
+- Returns later specific errors as additional errors.
 - Returns the matching pattern and evidence line.
 - Returns `Unknown` when no supported pattern is identified.
 
-The user deliberately removed broad patterns such as:
+The analyzer uses a priority tuple:
 
-```text
-npm install
-pip install
-```
-
-because they could create false positives.
-
-The current analyzer has additional selection logic beyond simple first-match classification.
-
-Its priority tuple is:
-
-```text
+```python
 (severity, diagnostic_score, line_number, keyword_length)
 ```
 
@@ -563,60 +515,122 @@ generic_summaries = [
 ]
 ```
 
-Specific diagnostic matches are preferred over generic summaries when severity is equal.
+Broad patterns such as `npm install` and `pip install` were removed because they could create false positives.
 
-This remains a deliberately simple heuristic, not general semantic understanding of logs.
+### 9.1 Multi-error analysis — completed November 18, 2026
 
-### Additional patterns added — November 17, 2026
+The analyzer now returns multiple specific diagnostic matches from a pipeline log.
 
-The analyzer has been expanded with additional diagnostic patterns.
+The intended behavior was agreed before implementation:
 
-**Dependency:**
+- The first specific diagnostic on an actual error/fatal line becomes the primary failure.
+- Subsequent specific diagnostics are returned in `additional_errors`.
+- Generic summaries such as `Build failed` and `compilation failed` are not included as additional errors.
+- Multiple matching patterns from the same log line should produce only one recorded match.
+- If no specific error match exists, the existing `best_match` fallback is retained.
+- If no known pattern is found, the analyzer returns `Unknown` with error evidence when available.
 
-```text
-could not locate the requested wheel
-no artifact matching
-required library from the configured artifact repository
+Example result structure:
+
+```python
+{
+    "category": "Authentication",
+    "matched_pattern": "authentication failed",
+    "evidence": "ERROR: Authentication failed while accessing the artifact feed.",
+    "additional_errors": [
+        {
+            "category": "Dependency",
+            "matched_pattern": "required library from the configured artifact repository",
+            "evidence": "ERROR: Unable to retrieve the required library from the configured artifact repository."
+        }
+    ]
+}
 ```
 
-**Authentication:**
+The exact matched pattern and evidence depend on the input log.
 
-```text
-service principal was rejected
-identity provider refused to issue an access token
-federated identity assertion was not accepted
+### 9.2 How additional errors are collected
+
+The analyzer initializes:
+
+```python
+specific_matches = []
 ```
 
-**Network:**
+When a specific pattern matches a severity-2 line, it checks whether that exact evidence line has already been recorded.
 
-```text
-could not establish a route
-closed the tcp session before returning
-returned servfail
+The current implementation uses:
+
+```python
+existing_match = next(
+    (
+        match for match in specific_matches
+        if match["evidence"] == line
+    ),
+    None,
+)
+
+if existing_match is None:
+    specific_matches.append({
+        "category": category,
+        "matched_pattern": keyword,
+        "evidence": line,
+    })
 ```
 
-**Build:**
+This prevents multiple patterns matching the same log line from creating multiple entries.
 
-```text
-compiler stopped while parsing
-linker could not resolve external symbols
-resource generation task terminated with exit code
+When returning the result:
+
+```python
+if specific_matches:
+    primary_match = specific_matches[0]
+    additional_errors = specific_matches[1:]
+
+    return {
+        **primary_match,
+        "additional_errors": additional_errors,
+    }
 ```
 
-The exact matching strings are maintained in `app/analyzer.py`.
+The first recorded specific match becomes the primary result. Remaining recorded matches become additional errors.
 
-### Unknown failure evidence
+The `best_match` fallback also returns an empty `additional_errors` list.
 
-Previously, an Unknown result did not preserve a relevant error line.
+The Unknown fallback remains:
 
-The analyzer now tracks error-severity evidence:
+```python
+return {
+    "category": "Unknown",
+    "matched_pattern": None,
+    "evidence": unknown_evidence,
+}
+```
+
+### 9.3 Multi-error limitations
+
+The analyzer detects matching diagnostic phrases. It does not prove that every additional match is an independent failure or root cause.
+
+Important limitations:
+
+- The first specific match is selected as primary; it is not guaranteed to be the true root cause.
+- A later diagnostic could be more causally important than the first.
+- If multiple patterns match one line, the first pattern encountered in the pattern dictionary is retained.
+- The analyzer still relies on predefined phrases rather than general semantic understanding.
+- The Unknown fallback retains the last severity-2 line, not necessarily the most diagnostically useful line.
+
+These are acceptable limitations for the current rule-based baseline and can be discussed in the project report.
+
+### 9.4 Unknown failure evidence
+
+The analyzer tracks error-severity evidence:
 
 ```python
 if severity == 2:
     unknown_evidence = line
 ```
 
-If no known pattern matches, the returned result now includes:
+If no known pattern matches, the returned result includes:
 
 ```python
 {
@@ -628,13 +642,11 @@ If no known pattern matches, the returned result now includes:
 
 This allows the dashboard or API consumer to display an actual error line even when the analyzer cannot identify its category.
 
-**Current limitation:** `unknown_evidence` retains the last severity-2 line encountered, not necessarily the most diagnostically useful line. This is acceptable for the current baseline and can be improved later.
+### 9.5 Pattern specificity and false-positive handling
 
-### Pattern specificity and false-positive handling
+Some patterns were narrowed after negative tests exposed false positives.
 
-Some newly introduced patterns initially matched overly broad phrases.
-
-The following were narrowed after negative tests exposed false positives:
+Examples:
 
 | Earlier pattern | Current pattern |
 |---|---|
@@ -642,7 +654,7 @@ The following were narrowed after negative tests exposed false positives:
 | `closed the tcp session` | `closed the tcp session before returning` |
 | `resource generation task terminated` | `resource generation task terminated with exit code` |
 
-The intention is to avoid classifying successful operations as failures merely because their wording appears in an error message.
+The intention is to avoid classifying successful operations as failures merely because their wording appears in a log line.
 
 Severity handling is also tested. An INFO line containing a known failure phrase should not override a separate ERROR line whose failure is not recognized by the current rules.
 
@@ -658,22 +670,23 @@ Do not unnecessarily rewrite the analyzer while working on unrelated features.
 
 The Azure DevOps integration includes:
 
-- `get_latest_run(pipeline_id=PIPELINE_ID)` — retrieves the latest run for a specified pipeline. The default remains the original pipeline ID 1.
-- `get_pipeline_run(pipeline_id, run_id)` — retrieves a specific run from a selected pipeline.
+- `get_all_pipelines()` — retrieves pipeline definitions with pagination.
+- `format_pipeline_data(pipelines)` — shapes pipeline information for the frontend.
+- `get_latest_run(pipeline_id=PIPELINE_ID)` — retrieves the latest run for a specified pipeline.
+- `get_pipeline_run(pipeline_id, run_id)` — retrieves a specific run.
 - `get_run_logs(run_id, pipeline_id=PIPELINE_ID)` — retrieves log metadata for a run belonging to a specified pipeline.
-- `get_run_timeline(build_id)` — calls the Azure DevOps Build Timeline API and returns timeline records.
+- `get_pipeline_runs(pipeline_id)` — retrieves runs for a selected pipeline.
+- `get_run_timeline(build_id)` — retrieves timeline records.
 - `get_failed_task_log(timeline)` — finds a failed task and returns its log ID.
 - `get_log_content(log)` — obtains a signed content URL and downloads the log text.
-- `get_failed_task_content(timeline, logs)` — matches the failed task's log ID to the returned log metadata and downloads that log.
+- `get_failed_task_content(timeline, logs)` — matches the failed task's log ID to returned log metadata and downloads that log.
 - `find_failure_log(logs)` — old sequential-search implementation retained temporarily as a reference; the current service does not call it.
 
 ### Dynamic pipeline ID support
 
 The original Azure DevOps retrieval functions used a fixed `PIPELINE_ID`.
 
-They have now been updated to accept a pipeline ID while preserving backwards compatibility.
-
-Current signatures:
+They have been updated to accept a pipeline ID while preserving backwards compatibility.
 
 ```python
 def get_latest_run(pipeline_id=PIPELINE_ID):
@@ -683,35 +696,19 @@ def get_latest_run(pipeline_id=PIPELINE_ID):
 def get_run_logs(run_id, pipeline_id=PIPELINE_ID):
 ```
 
-This means existing calls such as:
-
-```python
-get_latest_run()
-get_run_logs(run_id)
-```
-
-continue to work using pipeline ID 1.
-
-New calls can specify a different pipeline:
-
-```python
-get_latest_run(2)
-get_run_logs(15, 2)
-```
+Existing calls continue to work using pipeline ID 1.
 
 ### Specific run retrieval
-
-A function was added:
 
 ```python
 def get_pipeline_run(pipeline_id, run_id):
 ```
 
-It retrieves the exact run selected by the user through the Azure DevOps Pipelines API.
+Retrieves the exact run selected by the user through the Azure DevOps Pipelines API.
 
-### Timeline-based log retrieval optimization (completed 2026-10-20)
+### Timeline-based log retrieval optimization — completed October 20, 2026
 
-Previously, `find_failure_log()` downloaded logs one by one until it found one containing `##[error]`. Each log needed two HTTP requests: one to get signed-content metadata and another to download the log.
+Previously, `find_failure_log()` downloaded logs one by one until it found one containing `##[error]`.
 
 Observed timings:
 
@@ -723,18 +720,9 @@ Improvement: approximately 84% less elapsed time
 
 The current flow uses the timeline to identify the failed task first, then downloads only its log.
 
-The old `find_failure_log()` function is currently unused by the service and can be removed later after confirming it is not used elsewhere.
-
-Concurrency was tried and reverted because it was slower in the observed test.
+This is an observed improvement, not a guaranteed fixed runtime.
 
 ### Multi-pipeline retrieval
-
-Functions:
-
-```python
-get_all_pipelines()
-format_pipeline_data(pipelines)
-```
 
 `get_all_pipelines()` uses the Azure DevOps Build Definitions List API:
 
@@ -742,34 +730,9 @@ format_pipeline_data(pipelines)
 GET https://dev.azure.com/{organization}/{project}/_apis/build/definitions
 ```
 
-Parameters:
-
-```text
-includeLatestBuilds=true
-$top=100
-api-version=7.1
-```
-
 It handles pagination using the `x-ms-continuationtoken` response header.
 
 `format_pipeline_data()` converts the raw Azure DevOps response into a smaller structure.
-
-Example:
-
-```json
-[
-  {
-    "pipeline_id": 1,
-    "pipeline_name": "Pipeline-Failure-Analyzer",
-    "latest_run": {
-      "run_id": 8,
-      "run_name": "20261029.1",
-      "status": "completed",
-      "result": "failed"
-    }
-  }
-]
-```
 
 If a pipeline has no runs, `latest_run` is `null`.
 
@@ -784,24 +747,15 @@ Pagination has been tested with mocked responses. The real Azure DevOps project 
 
 ### Pipeline run history retrieval — completed November 14, 2026
 
-A function was added:
-
 ```python
 def get_pipeline_runs(pipeline_id):
 ```
 
-It retrieves the runs belonging to a particular pipeline using the Azure DevOps Pipelines Runs API:
+Retrieves the runs belonging to a particular pipeline using:
 
 ```text
 GET /_apis/pipelines/{pipeline_id}/runs?api-version=7.1
 ```
-
-It returns the run records from the API response.
-
-This is separate from the pipeline overview endpoint:
-
-- `/pipelines` retrieves pipeline definitions and their latest-run summaries.
-- `/pipelines/{pipeline_id}/runs` retrieves the run history for one selected pipeline.
 
 The service layer includes:
 
@@ -809,7 +763,10 @@ The service layer includes:
 get_pipeline_run_history(pipeline_id)
 ```
 
-which calls the Azure DevOps run retrieval function.
+This is separate from the pipeline overview endpoint:
+
+- `/pipelines` retrieves pipeline definitions and latest-run summaries.
+- `/pipelines/{pipeline_id}/runs` retrieves the run history for one selected pipeline.
 
 ### Live run-history verification — November 14, 2026
 
@@ -830,32 +787,17 @@ The API returned four runs, newest first:
 
 This confirms that the run-history endpoint works against the actual Azure DevOps project.
 
-### Live latest-run metadata verification — November 11, 2026
+### Live selected-run verification — November 11, 2026
 
-The user ran:
+The user tested:
 
-```powershell
-python -c "from app.azure_devops import get_latest_run; run = get_latest_run(); print(run.get('pipeline'))"
+```text
+GET /analyze/1/8
 ```
 
-Actual response contained:
+Swagger returned HTTP 200 with the expected Authentication analysis.
 
-```python
-{
-    'id': 1,
-    'name': 'Pipeline-Failure-Analyzer',
-    'folder': '\\'
-}
-```
-
-This confirms that the actual latest-run response includes:
-
-```python
-run["pipeline"]["id"]
-run["pipeline"]["name"]
-```
-
-The database insertion code can therefore use these fields rather than relying only on mocked test data.
+This confirms that the selected-run endpoint works against the actual Azure DevOps project.
 
 ---
 
@@ -887,13 +829,11 @@ The existing `/analyze` endpoint continues to use this function.
 
 ### Pipeline overview service
 
-A wrapper:
-
 ```python
 get_pipeline_overview()
 ```
 
-It calls:
+Calls:
 
 ```text
 get_all_pipelines()
@@ -905,25 +845,15 @@ format_pipeline_data()
 Formatted pipeline overview
 ```
 
-This retrieves metadata only. It does not download logs or analyze failures.
-
 ### Pipeline run history service
-
-A wrapper:
 
 ```python
 get_pipeline_run_history(pipeline_id)
 ```
 
-It retrieves the run history for the selected pipeline using:
-
-```python
-get_pipeline_runs(pipeline_id)
-```
+Retrieves run history for the selected pipeline.
 
 ### Selected-run analysis
-
-A service function:
 
 ```python
 analyze_selected_run(pipeline_id, run_id)
@@ -973,59 +903,18 @@ The function handles:
 - Transaction rollback on database errors.
 - Cursor and connection cleanup.
 
-For selected runs, the log retrieval call is:
-
-```python
-logs = get_run_logs(run_id, pipeline_id)
-```
-
-The timeline call remains:
-
-```python
-timeline = get_run_timeline(run_id)
-```
-
-### PostgreSQL pipeline identity persistence — completed November 11, 2026
-
-Both analysis paths save pipeline identity with each history record.
-
-The database INSERT includes:
-
-```text
-pipeline_id
-pipeline_name
-run_id
-run_name
-status
-category
-matched_pattern
-evidence
-analyzed_at
-```
-
-The values for pipeline identity come from the Azure DevOps run response:
+Both analysis paths save pipeline identity using:
 
 ```python
 run["pipeline"]["id"]
 run["pipeline"]["name"]
 ```
 
-This was implemented in both:
-
-```python
-analyze_latest_run()
-analyze_selected_run(pipeline_id, run_id)
-```
-
-Both paths were covered by automated tests.
-
 ---
 
 ## 12. Current FastAPI backend
 
 ### `app/main.py`
-
-The backend uses FastAPI and CORS configuration for the React frontend.
 
 Current endpoints:
 
@@ -1037,44 +926,6 @@ Current endpoints:
 | GET | `/history` | Retrieve analysis history |
 | GET | `/pipelines` | Retrieve pipeline overview |
 | GET | `/pipelines/{pipeline_id}/runs` | Retrieve runs belonging to a selected pipeline |
-
-### Selected-run endpoint
-
-```text
-GET /analyze/{pipeline_id}/{run_id}
-```
-
-Example:
-
-```text
-GET /analyze/1/8
-```
-
-This endpoint accepts integer path parameters and calls the selected-run service function.
-
-The existing `/analyze` endpoint remains unchanged.
-
-### Pipeline run-history endpoint
-
-```text
-GET /pipelines/{pipeline_id}/runs
-```
-
-Example:
-
-```text
-GET /pipelines/1/runs
-```
-
-It returns the runs for the requested pipeline.
-
-The endpoint handles:
-
-| Condition | HTTP response |
-|---|---:|
-| Successful request | 200 |
-| Azure DevOps timeout | 504 |
-| Other Azure DevOps request failure | 502 |
 
 ### Error handling
 
@@ -1088,11 +939,7 @@ The backend handles relevant failures:
 | Database failure on database-backed endpoints | 503 |
 | Invalid path parameter types | 422 |
 
-The selected-run service returns structured error results for Azure DevOps failures. Database exceptions are handled by the FastAPI endpoint.
-
 ### Swagger UI
-
-FastAPI automatically generates interactive API documentation.
 
 URL:
 
@@ -1106,39 +953,6 @@ The user has tested:
 - `GET /pipelines/1/runs`
 - `GET /analyze/{pipeline_id}/{run_id}`
 - `GET /history`
-
-The user particularly likes Swagger UI and finds it useful for manually testing endpoints without constructing HTTP requests.
-
-### Real selected-run verification — November 11, 2026
-
-The user tested:
-
-```text
-GET /analyze/1/8
-```
-
-Swagger returned:
-
-```text
-HTTP 200
-```
-
-Response:
-
-```json
-{
-  "status": "Failed",
-  "run_id": 8,
-  "run_name": "20261029.1",
-  "analysis": {
-    "category": "Authentication",
-    "matched_pattern": "authentication failed",
-    "evidence": "2026-10-29T03:51:47.7890436Z ERROR: Authentication failed while accessing the deployment service."
-  }
-}
-```
-
-This confirms that the selected-run endpoint works against the actual Azure DevOps project.
 
 ---
 
@@ -1169,15 +983,13 @@ The user has learned the basic React concepts used here:
 - Loading/error/success states
 - HMR
 
-The frontend now consumes the multi-pipeline and selected-run endpoints.
-
 ---
 
 ## 14. Current frontend behavior — November 14, 2026
 
 ### Multi-pipeline overview
 
-`frontend/src/App.jsx` now retrieves pipeline overview data from:
+`frontend/src/App.jsx` retrieves pipeline overview data from:
 
 ```text
 GET /pipelines
@@ -1192,10 +1004,6 @@ The dashboard displays:
 - Latest execution status.
 - Latest result.
 - A refresh control.
-
-The refresh button calls the pipeline retrieval function again and refreshes only the pipeline overview section. It does not reload the entire page.
-
-The frontend handles loading, error, and empty states for the pipeline overview.
 
 ### Pipeline selection
 
@@ -1216,20 +1024,18 @@ The frontend calls:
 GET /pipelines/{pipeline_id}/runs
 ```
 
-The dashboard displays the selected pipeline's runs, including:
+The dashboard displays:
 
 - Run name.
 - Run ID.
 - Execution state.
 - Result.
 
-Run cards are interactive. The user can select a run, and the selected run receives a visible selection style.
+Run cards are interactive.
 
 ### Selected-run analysis
 
 The dashboard includes an **ANALYZE SELECTED RUN** button below the runs grid.
-
-The button uses the selected pipeline ID and selected run ID.
 
 It calls:
 
@@ -1237,19 +1043,16 @@ It calls:
 GET /analyze/{pipeline_id}/{run_id}
 ```
 
-The analysis result is displayed in the existing analysis area.
-
 The button is disabled when no run is selected or analysis is already in progress.
 
 ### Successful and failed run handling
 
-The frontend now handles the different selected-run response types.
-
-For a failed run, the dashboard displays the failure analysis, including:
+For a failed run, the dashboard displays:
 
 - Failure category.
 - Matched pattern.
 - Evidence.
+- Additional errors when the response contains them, subject to the current frontend implementation.
 
 For a run that has not failed, the backend returns:
 
@@ -1260,23 +1063,13 @@ For a run that has not failed, the backend returns:
 }
 ```
 
-The frontend displays a separate status card:
+The frontend displays:
 
 ```text
 NO FAILURE TO ANALYZE
 ```
 
-This prevents the frontend from trying to access failure-analysis fields that are not present in a successful-run response.
-
-The earlier blank-page issue was caused by the frontend falling through to the failure-analysis rendering branch and trying to access:
-
-```javascript
-analysis.analysis.category
-```
-
-for a response that did not contain `analysis`.
-
-A dedicated `Not Failed` conditional branch fixed this issue.
+A dedicated conditional branch prevents the frontend from trying to access failure-analysis fields that are not present in a successful-run response.
 
 ### Analyze Again
 
@@ -1287,8 +1080,6 @@ It analyzes the latest run using the original `/analyze` endpoint.
 This is distinct from **ANALYZE SELECTED RUN**, which analyzes the specific pipeline/run selected in the dashboard.
 
 ### Current frontend state variables
-
-The current implementation includes state for:
 
 ```text
 analysis
@@ -1308,21 +1099,9 @@ selectedRun
 
 The exact implementation should be inspected in `frontend/src/App.jsx` before changing it.
 
-### Current frontend styling
-
-The frontend uses a dark dashboard-style UI.
-
-The pipeline overview, run cards, selected states, refresh button, and status sections have corresponding CSS in:
-
-```text
-frontend/src/App.css
-```
-
-The dashboard has been tested manually with the existing Azure DevOps pipeline.
-
 ### Manual frontend validation — November 14, 2026
 
-The user verified the following:
+The user verified:
 
 | Interaction | Result |
 |---|---|
@@ -1339,20 +1118,9 @@ The user verified the following:
 | Use Analyze Again | Working |
 | Switch between failed and successful run analysis | Working |
 
-The user specifically confirmed that:
-
-- Selecting Run ID 6 no longer causes the page to go blank.
-- Selecting Run ID 8 still displays the correct failure analysis.
-- The button below the runs grid analyzes the currently selected run, not necessarily the first run displayed.
-- Analyze Again continues to work.
-
-The frontend multi-pipeline milestone is functionally complete for the current one-pipeline Azure DevOps environment.
-
-### Remaining frontend validation
-
 Actual multi-pipeline behavior still needs to be verified by creating or connecting another Azure DevOps pipeline.
 
-The current project contains only one real pipeline, so selecting between multiple real pipeline definitions has not yet been tested.
+**UI polish remains postponed.** Do not start unrelated frontend styling work during the current analyzer checkpoint.
 
 ---
 
@@ -1408,14 +1176,7 @@ Network
   displayName: 'Simulate successful pipeline'
 ```
 
-Expected API response for the original latest-run endpoint:
-
-```json
-{
-  "status": "Succeeded",
-  "message": "Pipeline completed successfully."
-}
-```
+Expected behavior: successful pipeline response without attempting failure-log analysis.
 
 ---
 
@@ -1437,9 +1198,7 @@ Improvement: approximately 84%
 
 This is an observed improvement, not a guaranteed fixed runtime. Azure DevOps and network response times vary.
 
-The correct Authentication classification and evidence were verified in the frontend after optimization.
-
-The following remain possible future improvements:
+Possible future improvements:
 
 - Handle multiple failed tasks.
 - Handle unusual or missing timeline log fields more robustly.
@@ -1456,12 +1215,6 @@ Database:
 
 ```text
 pipeline_analyzer
-```
-
-Server instance:
-
-```text
-ps18
 ```
 
 The project uses the `pipeline_runs` table to store failed-run analysis results.
@@ -1516,28 +1269,7 @@ The migration script is stored in:
 migrations/001_add_pipeline_identity.sql
 ```
 
-Migration content:
-
-```sql
-BEGIN;
-
-ALTER TABLE pipeline_runs
-ADD COLUMN pipeline_id INTEGER,
-ADD COLUMN pipeline_name TEXT;
-
-UPDATE pipeline_runs
-SET
-    pipeline_id = 1,
-    pipeline_name = 'Pipeline-Failure-Analyzer';
-
-ALTER TABLE pipeline_runs
-ALTER COLUMN pipeline_id SET NOT NULL,
-ALTER COLUMN pipeline_name SET NOT NULL;
-
-COMMIT;
-```
-
-**Important:** This migration has already been applied to the current database. Do not execute it again against that database. It is retained in the repository to document the schema change and support reproduction on a fresh copy of the original schema.
+This migration has already been applied to the current database. Do not execute it again against that database.
 
 ### Historical records
 
@@ -1545,74 +1277,23 @@ Before migration, the table contained 52 records.
 
 All 52 were preserved and assigned pipeline ID 1 and the original pipeline name.
 
-A fresh analysis was then performed through the selected-run API. The database returned a new record with ID 53.
-
 Repeated analyses are intentionally retained as separate history records. No deduplication has been implemented.
 
 ### Updated history query
 
-`get_pipeline_history()` now retrieves:
-
-```text
-id
-pipeline_id
-pipeline_name
-run_id
-run_name
-status
-category
-matched_pattern
-evidence
-analyzed_at
-```
-
-The history response automatically includes the new pipeline identity fields.
+`get_pipeline_history()` retrieves the pipeline identity fields along with the existing analysis data.
 
 ### Manual history verification — November 11, 2026
 
-The user opened:
+The user verified that `/history` returned existing records with the new pipeline identity fields.
 
-```text
-http://127.0.0.1:8000/history
-```
-
-The endpoint returned existing records with the new fields.
-
-Example:
-
-```json
-{
-  "id": 52,
-  "pipeline_id": 1,
-  "pipeline_name": "Pipeline-Failure-Analyzer",
-  "run_id": 8,
-  "run_name": "20261029.1",
-  "status": "Failed",
-  "category": "Authentication",
-  "matched_pattern": "authentication failed",
-  "evidence": "2026-10-29T03:51:47.7890436Z ERROR: Authentication failed while accessing the deployment service."
-}
-```
-
-### Fresh database insertion verification — November 11, 2026
-
-The user executed:
-
-```text
-GET /analyze/1/8
-```
-
-Swagger returned HTTP 200 and the expected Authentication analysis.
-
-Refreshing `/history` showed a new record with the expected pipeline identity.
-
-This confirms that the selected-run analysis path successfully saves pipeline identity to PostgreSQL and that the history endpoint returns it.
+A fresh selected-run analysis was then performed and verified in PostgreSQL.
 
 ---
 
 ## 18. Current testing and evaluation
 
-### Latest full test result — November 17, 2026
+### Latest full test result — November 18, 2026
 
 The user ran:
 
@@ -1627,23 +1308,72 @@ Result:
 platform win32 -- Python 3.13.15, pytest-9.1.1, pluggy-1.6.0
 rootdir: D:\Pipeline-Failure-Analyzer
 plugins: anyio-4.15.1
-collected 136 items
+collected 142 items
 
-tests\test_analyzer.py ...........................................................                          [ 43%]
-tests\test_azure_devops.py ..                                                                               [ 44%]
-tests\test_database.py ..                                                                                   [ 46%]
+tests\test_analyzer.py .................................................................                    [ 45%]
+tests\test_azure_devops.py ..                                                                               [ 47%]
+tests\test_database.py ..                                                                                   [ 48%]
 tests\test_dataset.py ......................................................                                [ 86%]
 tests\test_main.py .......                                                                                  [ 91%]
 tests\test_service.py ............                                                                          [100%]
 
-136 passed in 5.85s
+142 passed in 1.45s
 ```
 
-All 136 automated tests passed.
+All 142 automated tests passed.
+
+### Analyzer-specific tests
+
+The analyzer test file currently contains 65 tests.
+
+The additional tests cover multi-error behavior, including:
+
+- The first specific failure is selected as primary.
+- A specific diagnostic takes priority over an earlier generic build summary.
+- The first specific error remains primary even when later errors are present.
+- Later specific errors are returned as additional errors.
+- Generic summaries are excluded from additional errors.
+- Multiple matching patterns on one line produce only one recorded match.
+
+### Multi-error edge-case test
+
+The user added and ran:
+
+```python
+def test_multiple_patterns_on_same_line_create_only_one_match():
+    log = (
+        "INFO: Starting deployment.\n"
+        "ERROR: Could not find a version that satisfies the requirement "
+        "requests; no matching distribution found.\n"
+        "ERROR: Authentication failed while accessing the artifact feed.\n"
+    )
+
+    result = analyze_log(log)
+
+    assert result["category"] == "Dependency"
+    assert len(result["additional_errors"]) == 1
+    assert result["additional_errors"][0]["category"] == "Authentication"
+```
+
+The first run exposed a duplicate-match issue: two Dependency patterns from the same line were being recorded.
+
+The implementation was adjusted to check whether the same evidence line had already been added to `specific_matches`.
+
+The targeted test then passed:
+
+```text
+1 passed, 64 deselected
+```
+
+After simplifying the final return block, the full test suite passed again:
+
+```text
+142 passed in 1.45s
+```
 
 ### Main evaluation dataset
 
-The user ran:
+The user previously ran:
 
 ```powershell
 python evaluate_dataset.py
@@ -1663,60 +1393,25 @@ Authentication: 10/10 (100.00%)
 Network: 10/10 (100.00%)
 Build: 10/10 (100.00%)
 Unknown: 14/14 (100.00%)
-
-Classification metrics:
-Category          Precision      Recall         F1-score
-Dependency        100.00         100.00         100.00
-Authentication    100.00         100.00         100.00
-Network           100.00         100.00         100.00
-Build             100.00         100.00         100.00
-Unknown           100.00         100.00         100.00
-
-Macro Average:
-Precision: 100.00%
-Recall:    100.00%
-F1-score:  100.00%
-
-Misclassified examples:
-No misclassified examples.
 ```
 
 The result applies only to the current 54 curated synthetic examples, not a representative sample of real enterprise pipeline logs.
 
 ### Additional challenge dataset
 
-Two additional datasets are now present:
+Files:
 
 ```text
 datasets/challenge_logs.json
 datasets/unseen_logs.json
+test_challenge.py
 ```
 
 `challenge_logs.json` contains five examples, one per category.
 
 `unseen_logs.json` contains ten examples, two per category.
 
-The additional evaluation script is:
-
-```text
-test_challenge.py
-```
-
-It loads `datasets/unseen_logs.json`, calls `analyze_log()` for each example, and prints:
-
-- Example ID.
-- Expected category.
-- Predicted category.
-- Matched pattern.
-- Evidence.
-
-Latest result from:
-
-```powershell
-python test_challenge.py
-```
-
-All ten examples received their expected category:
+Latest recorded challenge evaluation:
 
 | Category | Correct | Total |
 |---|---:|---:|
@@ -1727,28 +1422,7 @@ All ten examples received their expected category:
 | Unknown | 2 | 2 |
 | **Total** | **10** | **10** |
 
-The Unknown examples remained Unknown and retained their error evidence.
-
-**Important evaluation qualification:** The challenge examples were created during development, and analyzer rules were subsequently adjusted against them. They are useful regression/challenge examples, but they are no longer an independent unseen holdout set. Do not combine their result with the 54-example main dataset and claim independent real-world accuracy.
-
-### False-positive regression tests
-
-Additional tests were added to verify that broad phrases do not incorrectly classify successful operations as failures.
-
-The tests include:
-
-- A successful DNS lookup mentioned in an error line does not trigger Network classification.
-- A TCP session that closes normally after successful data retrieval does not trigger Network classification.
-- A resource-generation task that completed successfully does not trigger Build classification.
-- A known Authentication phrase in an INFO line does not override an unrelated ERROR line.
-- A known linker phrase in an INFO line does not override an unrelated ERROR line.
-- A known Dependency phrase in an INFO line does not override an unrelated ERROR line.
-- A known federated-identity phrase in an INFO line does not override an unrelated ERROR line.
-- An Unknown failure retains the relevant error evidence.
-
-The analyzer-specific test file currently contains 59 tests, all passing as part of the full suite.
-
-These tests validate specific rule and severity-selection behaviour. They do not mean that the analyzer understands every possible semantic context in arbitrary logs.
+**Important evaluation qualification:** The challenge examples were created during development, and analyzer rules were subsequently adjusted against them. They are useful regression/challenge examples, but they are not an independent holdout set. Do not claim guaranteed real-world accuracy.
 
 ### Frontend production build — November 14, 2026
 
@@ -1759,42 +1433,18 @@ cd frontend
 npm run build
 ```
 
-Result:
+The Vite production build succeeded.
 
-```text
-vite v8.3.0 building client environment for production...
-✓ 17 modules transformed.
-computing gzip size...
-dist/index.html                   0.45 kB │ gzip:  0.29 kB
-dist/assets/index-BWou4SIU.css    4.97 kB │ gzip:  1.37 kB
-dist/assets/index-BmUgtvgH.js   226.92 kB │ gzip: 70.26 kB
-
-✓ built in 1.90s
-```
-
-Production build succeeded before the current analyzer-only changes. No frontend files have been changed in the current analyzer checkpoint.
-
-### Git whitespace check — previous dashboard checkpoint
-
-The user previously ran:
-
-```powershell
-git diff --check
-```
-
-No whitespace errors were reported.
-
-Git displayed LF-to-CRLF warnings for frontend files. These are line-ending warnings, not failed checks.
+No frontend files have been changed in the current analyzer checkpoint, so the frontend build has not been rerun as part of the November 18 work.
 
 ### Current validation summary
 
 | Check | Latest result |
 |---|---|
-| Python automated tests | 136 passed |
-| Main evaluation dataset | 54/54 correct |
-| Main dataset macro precision/recall/F1 | 100% |
-| Additional challenge dataset | 10/10 correct |
-| Analyzer-specific tests | 59 passed |
+| Python automated tests | 142 passed on November 18 |
+| Analyzer-specific tests | 65 |
+| Main evaluation dataset | 54/54 correct in latest recorded evaluation |
+| Additional challenge dataset | 10/10 correct in latest recorded evaluation |
 | Frontend production build | Passed November 14 |
 | Manual pipeline overview test | Passed |
 | Manual pipeline run-history test | Passed |
@@ -1855,7 +1505,7 @@ These are intentionally postponed.
 - Support more failure patterns.
 - Improve classification logic based on evaluation findings.
 - Eventually add more intelligent analysis.
-- Consider handling multiple failure indicators more intelligently.
+- Consider better handling of multiple failure indicators and causal relationships.
 - Improve how Unknown evidence is selected; currently it retains the last severity-2 line.
 - Add a genuinely independent evaluation dataset that is not used to tune the rules.
 
@@ -1960,14 +1610,19 @@ These are intentionally postponed.
 [✓] Pipeline section refresh without full-page reload
 [✓] Analyze Again functionality verified
 [✓] Manual frontend interaction tests completed
-[✓] Full test suite: 136 passed on November 17
 [✓] Main analyzer evaluation: 54/54 correct
 [✓] Additional challenge evaluation: 10/10 correct
 [✓] Analyzer false-positive regression tests
 [✓] Unknown failure evidence preservation
+[✓] Multi-error primary/additional error behavior
+[✓] Duplicate matches on the same log line prevented
+[✓] Full test suite: 142 passed on November 18
 [✓] Dashboard milestone committed and pushed
-[ ] Save updated PROJECT_STATUS.md
-[ ] Commit and push analyzer improvements and challenge datasets
+[✓] Targeted same-line duplicate-match test
+[✓] Full test suite: 142 passed on November 18
+[ ] Review final analyzer changes
+[ ] Stage and commit analyzer improvements and challenge datasets
+[ ] Push analyzer checkpoint to GitHub
 [ ] Create and test an additional Azure DevOps pipeline
 [ ] Validate actual multi-pipeline behavior
 [ ] Enterprise-like multi-stage demo pipeline
@@ -2013,32 +1668,6 @@ At that checkpoint, the evaluation dataset contained 34 examples, all correctly 
 
 The dataset was subsequently expanded to 54 examples.
 
-The analyzer selection priority was updated to:
-
-```text
-(severity, diagnostic_score, line_number, keyword_length)
-```
-
-This allowed a concrete TypeScript compiler diagnostic to take priority over a later generic `Compilation failed.` message when appropriate.
-
-The following controlled scenarios were added or tested:
-
-- Docker missing file in build context.
-- Docker registry authentication failure.
-- Registry DNS resolution failure.
-- Docker daemon connection failure.
-- Docker image push permission failure.
-- Missing Python dependency during Docker build.
-- Invalid Dockerfile instruction.
-- npm dependency tree resolution failure.
-- Missing npm build script.
-- npm registry 401 response.
-- npm registry connection refusal.
-- Unavailable package version.
-- TypeScript compiler diagnostic followed by generic compilation summary.
-
-These changes were incorporated into later commits and are part of the current implementation.
-
 ---
 
 ## 24. Historical project update (2026-11-10)
@@ -2083,8 +1712,6 @@ The endpoint returns pipeline metadata, including the latest run's ID, name, sta
 Pagination uses the `x-ms-continuationtoken` response header.
 
 The overview does not retrieve every pipeline's logs. Detailed log retrieval happens only when a specific run is selected for analysis.
-
-The endpoint was verified through Swagger UI.
 
 ### 24.3 Dynamic pipeline ID support
 
@@ -2150,184 +1777,7 @@ The selected-run analysis changes were subsequently committed as:
 
 ---
 
-## 25. Current milestone and next development stages
-
-### Completed milestone: Interactive multi-pipeline dashboard
-
-The backend and frontend now work together for the current Azure DevOps pipeline.
-
-The implementation includes:
-
-- Pipeline overview.
-- Pipeline selection.
-- Run-history retrieval.
-- Run selection.
-- Selected-run analysis.
-- Successful-run handling.
-- Refresh functionality.
-- Existing Analyze Again functionality.
-
-The user manually tested the available runs and confirmed that both failed and successful run flows work.
-
-The dashboard milestone was subsequently committed and pushed. The latest confirmed commit is `1868d15`, which includes the later history display improvement.
-
-### Current milestone: Analyzer coverage and false-positive improvements
-
-The analyzer has been expanded with additional patterns for Dependency, Authentication, Network, and Build failures.
-
-Unknown failures now retain error evidence.
-
-Overly broad patterns were narrowed after negative tests exposed false-positive risks.
-
-Additional regression tests and challenge datasets were added.
-
-Latest verification:
-
-```text
-Full Python test suite: 136 passed
-Main evaluation dataset: 54/54 correct
-Additional challenge dataset: 10/10 correct
-```
-
-The challenge dataset is development data that has been used to tune the rules; it is not an independent validation set.
-
-### Immediate next steps
-
-1. Save this updated `PROJECT_STATUS.md`.
-2. Run `git status`.
-3. Review the analyzer and test changes.
-4. Stage the two modified files, two challenge datasets, the challenge evaluation script, and this status document.
-5. Review the staged changes.
-6. Commit using:
-
-```text
-Improve analyzer coverage and false-positive handling
-```
-
-7. Push to `origin/main`.
-
-### Following development stages
-
-1. **Actual multi-pipeline validation**
-   - Create or connect another Azure DevOps pipeline.
-   - Confirm that `/pipelines` returns more than one pipeline.
-   - Select each pipeline in the frontend.
-   - Verify that each pipeline displays its own runs.
-   - Analyze a failed run from the additional pipeline.
-   - Verify the correct pipeline identity in PostgreSQL history.
-
-2. **Enterprise-like demonstration pipeline**
-   - Add realistic multi-stage build, dependency, Docker, and deployment steps.
-   - Introduce controlled failure scenarios.
-   - Capture representative logs.
-
-3. **Mid-semester report preparation**
-   - Document architecture, methodology, implementation, evaluation, limitations, screenshots, and future work.
-   - Preserve evidence of tests and real API verification.
-
----
-
-## 26. User preferences for this project
-
-- Warm, buddy-like tone is good.
-- Be direct when something is unnecessary.
-- Avoid corporate jargon.
-- Avoid exaggerated praise.
-- Explain technical concepts in simple language.
-- The user wants to understand what each piece of code does.
-- The user often wants to type code manually instead of blindly copying/pasting.
-- Do not compare Python to Java or C++.
-- PostgreSQL is new to the user, so start from fundamentals when introducing new database concepts.
-- Avoid dumping a huge implementation all at once.
-- Keep the current task focused.
-- If a polish/refactor idea is not necessary for the current milestone, put it on the backlog.
-- Do not assume a rigid daily schedule or push ahead when the user wants to pause.
-- Preserve this document's historical detail when updating it in future sessions.
-- The user has explicitly said that detailed logic/viva preparation can happen closer to December. Prioritize development for now.
-- If the user is mistaken, correct them directly rather than agreeing just to be agreeable.
-
----
-
-## 27. How to continue this project in a new ChatGPT conversation
-
-If the original project chat becomes unavailable, upload or paste this file and say:
-
-> "This is the current PROJECT_STATUS.md for my Azure DevOps Pipeline Failure Analyzer. Continue from the exact current checkpoint. I am learning Python and PostgreSQL, so explain things incrementally. Do not compare Python to Java/C++. Don't restart completed work."
-
-Current checkpoint:
-
-```text
-Rule-based analyzer
-    |
-    v
-Main evaluation dataset: 54 examples
-    |
-    v
-Additional challenge dataset: 10 examples
-    |
-    v
-136 automated tests passing
-    |
-    v
-Main dataset: 54/54 correct
-    |
-    v
-Challenge dataset: 10/10 correct
-    |
-    v
-Unknown failure evidence preserved
-    |
-    v
-False-positive regression tests passing
-    |
-    v
-Multi-pipeline overview backend implemented
-    |
-    v
-Selected pipeline/run analysis implemented
-    |
-    v
-PostgreSQL pipeline identity migration applied
-    |
-    v
-Both analysis paths save pipeline identity
-    |
-    v
-History endpoint returns pipeline identity
-    |
-    v
-Interactive React multi-pipeline dashboard implemented
-    |
-    v
-Pipeline and run selection manually verified
-    |
-    v
-Failed and successful run handling verified
-    |
-    v
-Dashboard milestone committed and pushed
-    |
-    v
-NEXT: save status file, commit and push analyzer improvements
-    |
-    v
-Create another Azure DevOps pipeline
-    |
-    v
-Validate actual multi-pipeline behavior
-    |
-    v
-Build enterprise-like demonstration pipeline
-    |
-    v
-Prepare mid-semester report
-```
-
-Do not recreate completed integrations, the existing `/pipelines` endpoint, pipeline run-history endpoint, selected-run endpoint, database persistence, history API, or interactive React dashboard.
-
----
-
-## 28. Historical checkpoint (2026-11-11)
+## 25. Historical checkpoint (2026-11-11)
 
 The PostgreSQL multi-pipeline identity milestone was implemented and verified.
 
@@ -2343,13 +1793,11 @@ Live Azure DevOps metadata was checked to confirm that the run response contains
 
 A fresh selected-run analysis was performed and verified in PostgreSQL.
 
-The selected-run backend endpoint and pipeline overview endpoint were already implemented and working.
-
 The latest confirmed full test result at that checkpoint was 116 passing tests.
 
 ---
 
-## 29. Historical checkpoint (2026-11-14) — Interactive dashboard implementation
+## 26. Historical checkpoint (2026-11-14) — Interactive dashboard implementation
 
 The React multi-pipeline dashboard was completed and manually tested.
 
@@ -2393,17 +1841,17 @@ Latest confirmed commit:
 
 ---
 
-## 30. Historical checkpoint (2026-11-17) — Analyzer improvements and challenge evaluation
+## 27. Historical checkpoint (2026-11-17) — Analyzer improvements and challenge evaluation
 
-This section records the latest analyzer development work. The changes are currently uncommitted.
+This section records the analyzer work completed before the multi-error enhancement.
 
-### 30.1 Additional diagnostic patterns
+### 27.1 Additional diagnostic patterns
 
 Additional patterns were added for Dependency, Authentication, Network, and Build failures.
 
 The additions include wheel/artifact resolution, service principal rejection, identity-provider token issuance, federated identity assertion rejection, route establishment, TCP session closure, DNS SERVFAIL, compiler parsing, linker symbol resolution, and resource generation failures.
 
-### 30.2 Unknown evidence preservation
+### 27.2 Unknown evidence preservation
 
 The analyzer now returns an error evidence line even when no known category matches.
 
@@ -2411,7 +1859,7 @@ This allows an Unknown result to remain useful for initial troubleshooting.
 
 Current limitation: the selected Unknown evidence is the last severity-2 line, not necessarily the most useful diagnostic line.
 
-### 30.3 False-positive pattern tightening
+### 27.3 False-positive pattern tightening
 
 Three patterns were narrowed after tests demonstrated that broad wording could match successful operations:
 
@@ -2426,11 +1874,9 @@ resource generation task terminated
     -> resource generation task terminated with exit code
 ```
 
-### 30.4 Additional regression tests
+### 27.4 Additional regression tests
 
-The analyzer test file now contains 59 tests.
-
-The new tests cover:
+The analyzer tests cover:
 
 - Unknown error evidence.
 - Additional Dependency patterns.
@@ -2441,7 +1887,7 @@ The new tests cover:
 - INFO messages containing known failure phrases.
 - Correct selection of actual ERROR evidence over unrelated INFO examples.
 
-### 30.5 Additional datasets
+### 27.5 Additional datasets
 
 Two datasets were added:
 
@@ -2450,80 +1896,273 @@ datasets/challenge_logs.json
 datasets/unseen_logs.json
 ```
 
-`challenge_logs.json` contains five examples, one per category.
-
-`unseen_logs.json` contains ten examples, two per category.
-
 A new script was added:
 
 ```text
 test_challenge.py
 ```
 
-It evaluates the examples in `unseen_logs.json` against the analyzer and prints the expected category, predicted category, matched pattern, and evidence.
+It evaluates examples in `unseen_logs.json` against the analyzer and prints the expected category, predicted category, matched pattern, and evidence.
 
-### 30.6 Latest evaluation
-
-Full test suite:
+### 27.6 Evaluation at that checkpoint
 
 ```text
-136 passed in 5.85s
+Full test suite: 136 passed
+Main evaluation dataset: 54/54 correct
+Additional challenge evaluation: 10/10 correct
 ```
 
-Main evaluation dataset:
+The challenge examples were created during development and used to guide rule improvements. They are not an independent holdout set.
+
+---
+
+## 28. Current checkpoint (2026-11-18) — Multi-error analyzer implementation
+
+### 28.1 Agreed behavior
+
+The user agreed that the first specific error in the log should become the primary failure, with later specific errors returned separately.
+
+The primary selection is based on the first specific diagnostic match on a severity-2 error/fatal line, not simply the first ordinary log line.
+
+### 28.2 Implementation
+
+The analyzer now initializes:
+
+```python
+specific_matches = []
+```
+
+When a specific pattern matches a severity-2 line, the analyzer checks whether that evidence line has already been recorded.
+
+This prevents multiple patterns from the same line from producing multiple entries.
+
+The final return logic is:
+
+```python
+if specific_matches:
+    primary_match = specific_matches[0]
+    additional_errors = specific_matches[1:]
+
+    return {
+        **primary_match,
+        "additional_errors": additional_errors,
+    }
+
+if best_match is not None:
+    return {
+        **best_match,
+        "additional_errors": [],
+    }
+
+return {
+    "category": "Unknown",
+    "matched_pattern": None,
+    "evidence": unknown_evidence,
+}
+```
+
+### 28.3 Tests added or updated
+
+New multi-error tests verify:
+
+- Earliest specific failure becomes primary.
+- Specific failures take priority over generic build summaries.
+- Later specific failures are returned as additional errors.
+- Additional errors contain specific matches rather than generic summaries.
+- Multiple patterns matching the same log line produce only one recorded entry.
+
+Some earlier tests and curated dataset expectations were updated to reflect the new first-specific-error behavior.
+
+### 28.4 Duplicate-match edge case
+
+A targeted test initially failed because one Dependency log line matched two Dependency patterns.
+
+Observed failure:
 
 ```text
-54 examples
-54 correct
-100.00% accuracy
+AssertionError: assert 2 == 1
 ```
 
-All five categories achieved 100% precision, recall, and F1-score on this curated synthetic dataset.
+The analyzer was adjusted to check whether an evidence line had already been recorded before appending another match.
 
-Additional challenge evaluation:
+The targeted test then passed:
 
 ```text
-10 examples
-10 correct
+1 passed, 64 deselected
 ```
 
-Two examples per category were correctly classified.
+The full suite was run after the implementation and simplification.
 
-The challenge examples were created during development and used to guide rule improvements. They are not an independent holdout set and should not be presented as proof of 100% real-world accuracy.
-
-### 30.7 Current Git state
-
-Latest known state:
+### 28.5 Latest full test result
 
 ```text
-Branch: main
-Remote: origin/main
-Working tree: analyzer changes not yet committed
+142 passed in 1.45s
 ```
 
-Modified:
+All 142 tests passed.
+
+This includes the analyzer, Azure DevOps, database, dataset, API, and service test files.
+
+### 28.6 Interpretation and limitations
+
+The analyzer identifies matching diagnostic phrases. It does not establish causal relationships between them.
+
+The first specific diagnostic is a practical primary-failure heuristic, not proof of the true root cause.
+
+Additional errors should be described as **additional detected diagnostic matches**, not confirmed independent root causes.
+
+---
+
+## 29. Current milestone and next development stages
+
+### Completed milestone: Interactive multi-pipeline dashboard
+
+The backend and frontend work together for the current Azure DevOps pipeline.
+
+The implementation includes:
+
+- Pipeline overview.
+- Pipeline selection.
+- Run-history retrieval.
+- Run selection.
+- Selected-run analysis.
+- Successful-run handling.
+- Refresh functionality.
+- Existing Analyze Again functionality.
+
+The user manually tested the available runs and confirmed that both failed and successful run flows work.
+
+The dashboard milestone was committed and pushed.
+
+### Completed implementation checkpoint: Analyzer coverage and multi-error handling
+
+The analyzer now includes:
+
+- Expanded Dependency, Authentication, Network, and Build patterns.
+- Unknown error evidence preservation.
+- False-positive regression tests.
+- Primary and additional diagnostic matches.
+- Duplicate prevention for multiple matching patterns on one line.
+
+Latest full test result:
 
 ```text
-app/analyzer.py
-tests/test_analyzer.py
+142 passed in 4.38s
 ```
 
-Untracked:
+### Immediate next steps
 
-```text
-datasets/challenge_logs.json
-datasets/unseen_logs.json
-test_challenge.py
-```
-
-The updated `PROJECT_STATUS.md` must also be staged.
-
-### 30.8 Next action
-
-Save this updated status document, review the final changes, stage the six intended files, and commit/push the analyzer improvement milestone.
-
-Suggested commit:
+1. Review the final analyzer changes using `git diff`.
+2. Run `git status` and confirm the files that need staging.
+3. Stage the intended analyzer, test, dataset, script, and status files.
+4. Review the staged changes.
+5. Run `git diff --cached --check`.
+6. Commit using:
 
 ```text
 Improve analyzer coverage and false-positive handling
 ```
+
+7. Push to `origin/main`.
+
+### Following development stages
+
+1. **Actual multi-pipeline validation**
+   - Create or connect another Azure DevOps pipeline.
+   - Confirm that `/pipelines` returns more than one pipeline.
+   - Select each pipeline in the frontend.
+   - Verify that each pipeline displays its own runs.
+   - Analyze a failed run from the additional pipeline.
+   - Verify the correct pipeline identity in PostgreSQL history.
+
+2. **Enterprise-like demonstration pipeline**
+   - Add realistic multi-stage build, dependency, Docker, and deployment steps.
+   - Introduce controlled failure scenarios.
+   - Capture representative logs.
+
+3. **Mid-semester report preparation**
+   - Document architecture, methodology, implementation, evaluation, limitations, screenshots, and future work.
+   - Preserve evidence of tests and real API verification.
+
+---
+
+## 30. User preferences for this project
+
+- Warm, buddy-like tone is good.
+- Be direct when something is unnecessary.
+- Avoid corporate jargon.
+- Avoid exaggerated praise.
+- Explain technical concepts in simple language.
+- The user wants to understand what each piece of code does.
+- The user often wants to type code manually instead of blindly copying/pasting.
+- Do not compare Python to Java or C++.
+- PostgreSQL is new to the user, so start from fundamentals when introducing new database concepts.
+- Avoid dumping a huge implementation all at once.
+- Keep the current task focused.
+- If a polish/refactor idea is not necessary for the current milestone, put it on the backlog.
+- Do not assume a rigid daily schedule or push ahead when the user wants to pause.
+- Preserve this document's historical detail when updating it in future sessions.
+- The user has explicitly said that detailed logic/viva preparation can happen closer to December. Prioritize development for now.
+- If the user is mistaken, correct them directly rather than agreeing just to be agreeable.
+- The user may be mentally tired after work; keep changes small and avoid unnecessary extra tasks.
+
+---
+
+## 31. How to continue this project in a new ChatGPT conversation
+
+If the original project chat becomes unavailable, upload or paste this file and say:
+
+> "This is the current PROJECT_STATUS.md for my Azure DevOps Pipeline Failure Analyzer. Continue from the exact current checkpoint. I am learning Python and PostgreSQL, so explain things incrementally. Do not compare Python to Java/C++. Don't restart completed work."
+
+Current checkpoint:
+
+```text
+Azure DevOps integration
+    |
+    v
+FastAPI backend
+    |
+    v
+Rule-based analyzer
+    |
+    +------> Primary specific failure
+    |
+    +------> Additional diagnostic matches
+    |
+    +------> Unknown evidence fallback
+    |
+    v
+PostgreSQL persistence
+    |
+    v
+React multi-pipeline dashboard
+    |
+    v
+Main evaluation dataset: 54 examples
+    |
+    v
+Additional challenge dataset: 10 examples
+    |
+    v
+Full automated test suite: 142 passed
+    |
+    v
+Multi-error behavior and duplicate-line handling verified
+    |
+    v
+NEXT: review changes, stage, commit and push
+    |
+    v
+Create another Azure DevOps pipeline
+    |
+    v
+Validate actual multi-pipeline behavior
+    |
+    v
+Build enterprise-like demonstration pipeline
+    |
+    v
+Prepare mid-semester report
+```
+
+Do not recreate completed integrations, the existing `/pipelines` endpoint, pipeline run-history endpoint, selected-run endpoint, database persistence, history API, or interactive React dashboard.

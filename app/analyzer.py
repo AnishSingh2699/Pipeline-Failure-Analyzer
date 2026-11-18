@@ -72,6 +72,7 @@ def analyze_log(log: str) -> dict:
     best_match = None
     best_priority = (-1, -1, -1, -1)
     unknown_evidence = None
+    specific_matches = []
 
     for line_number, line in enumerate(lines):
         line_lower = line.lower().strip()
@@ -102,6 +103,22 @@ def analyze_log(log: str) -> dict:
                 if keyword in line_lower:
                     diagnostic_score = 0 if keyword in generic_summaries else 1
 
+                    if diagnostic_score == 1 and severity == 2:
+                        existing_match = next(
+                            (
+                                match for match in specific_matches
+                                if match["evidence"] == line
+                            ),
+                            None,
+                        )
+
+                        if existing_match is None:
+                            specific_matches.append({
+                                "category": category,
+                                "matched_pattern": keyword,
+                                "evidence": line,
+                            })
+
                     priority = (
                         severity,
                         diagnostic_score,
@@ -118,11 +135,25 @@ def analyze_log(log: str) -> dict:
                             "evidence": line,
                         }
 
+    if specific_matches:
+        primary_match = specific_matches[0]
+        additional_errors = specific_matches[1:]
+
+        return {
+            **primary_match,
+            "additional_errors": additional_errors,
+        }
+
     if best_match is not None:
-        return best_match
+        return {
+            **best_match,
+            "additional_errors": [],
+        }
 
     return {
         "category": "Unknown",
         "matched_pattern": None,
         "evidence": unknown_evidence,
     }
+
+

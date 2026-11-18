@@ -145,9 +145,9 @@
   },
   {
     "id": 25,
-    "category": "Network",
+    "category": "Dependency",
     "log": "Installing application dependencies...\nERROR: No module named 'requests'.\nStarting deployment...\nERROR: Connection timed out while connecting to the deployment server.\nPipeline execution failed.",
-    "reason": "The log contains both a dependency error and a network error. The deployment ultimately fails due to the network timeout."
+    "reason": "The dependency error appears first and is selected as the primary failure. The later network timeout is detected as an additional error."
   },
   {
     "id": 26,
@@ -307,9 +307,9 @@
   },
   {
     "id": 52,
-    "category": "Network",
+    "category": "Dependency",
     "log": "Starting deployment...\nERROR: No module named 'deployment_utils'.\nChecking deployment endpoint...\nERROR: Connection timed out while contacting the deployment server.\nPipeline execution failed.",
-    "reason": "Both dependency and network errors are present, but the latest genuine error is the network timeout."
+    "reason": "The dependency error appears first and is selected as the primary failure. The later network timeout is detected as an additional error."
   },
   {
     "id": 53,
