@@ -1,0 +1,152 @@
+[
+    {
+        "id": 1,
+        "category": "Dependency",
+        "reason": "The package manager cannot locate the requested package in its configured sources.",
+        "log": "2026-11-20T09:10:12Z ERROR: Package resolution failed because telemetry-core was absent from all configured sources."
+    },
+    {
+        "id": 2,
+        "category": "Authentication",
+        "reason": "The credentials supplied by the deployment agent are rejected.",
+        "log": "2026-11-20T09:12:34Z ERROR: The deployment agent credentials were rejected by the target service."
+    },
+    {
+        "id": 3,
+        "category": "Network",
+        "reason": "The remote service stops responding before the request completes.",
+        "log": "2026-11-20T09:14:56Z ERROR: The remote endpoint stopped responding before the configuration request completed."
+    },
+    {
+        "id": 4,
+        "category": "Build",
+        "reason": "The compiler encounters an invalid expression in the source code.",
+        "log": "2026-11-20T09:17:18Z ERROR: Compiler encountered an invalid expression in deployment_config.cs at line 42."
+    },
+    {
+        "id": 5,
+        "category": "Unknown",
+        "reason": "An unfamiliar deployment state transition failure.",
+        "log": "2026-11-20T09:19:40Z ERROR: Deployment coordinator rejected the transition because the release state vector was inconsistent with its execution ledger."
+    },
+    {
+        "id": 6,
+        "category": "Dependency",
+        "reason": "A required container image cannot be obtained from the registry.",
+        "log": "2026-11-20T10:01:12Z ERROR: Container image build-agent:latest could not be pulled because the registry does not contain the requested image."
+    },
+    {
+        "id": 7,
+        "category": "Authentication",
+        "reason": "The service account lacks permission to access the deployment resource.",
+        "log": "2026-11-20T10:03:24Z ERROR: Service account is not authorized to perform the requested deployment operation."
+    },
+    {
+        "id": 8,
+        "category": "Network",
+        "reason": "The connection attempt expires before the remote server responds.",
+        "log": "2026-11-20T10:05:36Z ERROR: Connection attempt exceeded the configured waiting period without receiving a response."
+    },
+    {
+        "id": 9,
+        "category": "Build",
+        "reason": "The build tool cannot process a malformed project configuration file.",
+        "log": "2026-11-20T10:07:48Z ERROR: Project configuration parser encountered an unexpected token in the build definition."
+    },
+    {
+        "id": 10,
+        "category": "Unknown",
+        "reason": "An unfamiliar artifact metadata validation failure.",
+        "log": "2026-11-20T10:09:50Z ERROR: Artifact manifest reconciliation failed because its provenance graph contained an unsupported relationship."
+    },
+    {
+        "id": 11,
+        "category": "Dependency",
+        "reason": "The package retrieval failure occurs before a later authentication failure.",
+        "log": "2026-11-20T11:01:10Z ERROR: Package archive could not be located in the configured mirror.\n2026-11-20T11:01:15Z ERROR: Authentication failed while contacting the package service."
+    },
+    {
+        "id": 12,
+        "category": "Authentication",
+        "reason": "The deployment credential failure occurs before a later network failure.",
+        "log": "2026-11-20T11:03:10Z ERROR: Deployment credentials were refused by the identity service.\n2026-11-20T11:03:15Z ERROR: Remote host terminated the communication session."
+    },
+    {
+        "id": 13,
+        "category": "Network",
+        "reason": "The network communication failure occurs before a later build error.",
+        "log": "2026-11-20T11:05:10Z ERROR: Remote server closed the connection during artifact transfer.\n2026-11-20T11:05:15Z ERROR: Compiler failed to generate the application binary."
+    },
+    {
+        "id": 14,
+        "category": "Build",
+        "reason": "The compilation failure occurs before a later dependency retrieval error.",
+        "log": "2026-11-20T11:07:10Z ERROR: Compilation stopped because the source contained an invalid declaration.\n2026-11-20T11:07:15Z ERROR: Required package could not be retrieved from the configured source."
+    },
+    {
+        "id": 15,
+        "category": "Unknown",
+        "reason": "A familiar dependency phrase appears only in an informational message, while the actual error is unfamiliar.",
+        "log": "2026-11-20T11:09:10Z INFO: Previous attempt could not find a version matching the requested package.\n2026-11-20T11:09:15Z ERROR: Deployment scheduler rejected the execution plan because its dependency graph contained a circular state reference."
+    },
+    {
+        "id": 16,
+        "category": "Dependency",
+        "reason": "A dependency installation fails because the package archive is corrupted.",
+        "log": "2026-11-20T12:01:10Z ERROR: Package archive checksum verification failed and the downloaded library cannot be installed."
+    },
+    {
+        "id": 17,
+        "category": "Authentication",
+        "reason": "A deployment session is rejected because its credentials have expired.",
+        "log": "2026-11-20T12:03:20Z ERROR: Deployment session rejected because the supplied credentials are no longer valid."
+    },
+    {
+        "id": 18,
+        "category": "Network",
+        "reason": "A network route to the internal service is unavailable.",
+        "log": "2026-11-20T12:05:30Z ERROR: No valid network route exists to reach the internal deployment endpoint."
+    },
+    {
+        "id": 19,
+        "category": "Build",
+        "reason": "The build fails because a required source file cannot be parsed.",
+        "log": "2026-11-20T12:07:40Z ERROR: Source file parsing stopped after an unexpected end-of-file token was encountered."
+    },
+    {
+        "id": 20,
+        "category": "Unknown",
+        "reason": "An unfamiliar pipeline execution failure that should not match the known categories.",
+        "log": "2026-11-20T12:09:50Z ERROR: Execution coordinator detected an invalid transition between two internally consistent workflow snapshots."
+    },
+    {
+        "id": 21,
+        "category": "Dependency",
+        "reason": "The package manager cannot resolve a dependency because its required version is unavailable.",
+        "log": "2026-11-20T13:01:10Z ERROR: Dependency resolution stopped because component data-engine requires a release that is not published in the package catalogue."
+    },
+    {
+        "id": 22,
+        "category": "Authentication",
+        "reason": "A remote deployment operation is denied because the identity lacks the required role.",
+        "log": "2026-11-20T13:03:20Z ERROR: Identity validation completed, but the principal does not hold the role required to modify the deployment environment."
+    },
+    {
+        "id": 23,
+        "category": "Network",
+        "reason": "A remote service refuses an incoming connection.",
+        "log": "2026-11-20T13:05:30Z ERROR: The internal service refused the incoming connection on the configured endpoint."
+    },
+    {
+        "id": 24,
+        "category": "Build",
+        "reason": "The build process fails because a required generated source artifact is missing.",
+        "log": "2026-11-20T13:07:40Z ERROR: Code generation completed without producing the source file required by the compilation stage."
+    },
+    {
+        "id": 25,
+        "category": "Unknown",
+        "reason": "An unfamiliar pipeline scheduling failure unrelated to the known error categories.",
+        "log": "2026-11-20T13:09:50Z ERROR: Workflow scheduler detected a conflict between execution epochs and rejected the pending orchestration request."
+    }
+]

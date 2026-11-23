@@ -19,6 +19,12 @@ def analyze_log(log: str) -> dict:
             "could not locate the requested wheel",
             "no artifact matching",
             "required library from the configured artifact repository",
+            "package resolution failed",
+            "registry does not contain the requested image",
+            "package archive could not be located",
+            "package archive checksum verification failed",
+            "not published in the package catalogue",
+            "required package could not be retrieved",
         ],
         "Authentication": [
             "authentication failed",
@@ -33,6 +39,16 @@ def analyze_log(log: str) -> dict:
             "service principal was rejected",
             "identity provider refused to issue an access token",
             "federated identity assertion was not accepted",
+            "deployment agent credentials were rejected",
+            "service account is not authorized",
+            "deployment credentials were refused",
+            "supplied credentials are no longer valid",
+            "principal does not hold the role required",
+            "deployment agent credentials were rejected",
+            "service account is not authorized",
+            "deployment credentials were refused",
+            "supplied credentials are no longer valid",
+            "principal does not hold the role required",
         ],
         "Network": [
             "connection timed out",
@@ -46,6 +62,18 @@ def analyze_log(log: str) -> dict:
             "could not establish a route",
             "closed the tcp session before returning",
             "returned servfail",
+            "remote endpoint stopped responding",
+            "connection attempt exceeded the configured waiting period",
+            "remote server closed the connection",
+            "terminated the communication session",
+            "no valid network route exists",
+            "service refused the incoming connection",
+            "remote endpoint stopped responding",
+            "connection attempt exceeded the configured waiting period",
+            "remote server closed the connection",
+            "terminated the communication session",
+            "no valid network route exists",
+            "service refused the incoming connection",
         ],
         "Build": [
             "build failed",
@@ -61,6 +89,17 @@ def analyze_log(log: str) -> dict:
             "compiler stopped while parsing",
             "linker could not resolve external symbols",
             "resource generation task terminated with exit code",
+            "compiler encountered an invalid expression",
+            "configuration parser encountered an unexpected token",
+            "compilation stopped because",
+            "source file parsing stopped",
+            "code generation completed without producing the source file",
+            "compiler encountered an invalid expression",
+            "configuration parser encountered an unexpected token",
+            "compilation stopped because",
+            "compiler failed to generate",
+            "source file parsing stopped",
+            "code generation completed without producing the source file",
         ],
     }
 
@@ -106,18 +145,21 @@ def analyze_log(log: str) -> dict:
                     if diagnostic_score == 1 and severity == 2:
                         existing_match = next(
                             (
-                                match for match in specific_matches
+                                match
+                                for match in specific_matches
                                 if match["evidence"] == line
                             ),
                             None,
                         )
 
                         if existing_match is None:
-                            specific_matches.append({
-                                "category": category,
-                                "matched_pattern": keyword,
-                                "evidence": line,
-                            })
+                            specific_matches.append(
+                                {
+                                    "category": category,
+                                    "matched_pattern": keyword,
+                                    "evidence": line,
+                                }
+                            )
 
                     priority = (
                         severity,
@@ -155,5 +197,3 @@ def analyze_log(log: str) -> dict:
         "matched_pattern": None,
         "evidence": unknown_evidence,
     }
-
-

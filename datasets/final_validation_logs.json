@@ -1,0 +1,182 @@
+[
+    {
+        "id": 1,
+        "category": "Dependency",
+        "reason": "A required Python module is unavailable.",
+        "log": "ERROR: Import failed because module analytics_bridge could not be found."
+    },
+    {
+        "id": 2,
+        "category": "Dependency",
+        "reason": "The requested package version is unavailable.",
+        "log": "ERROR: No distribution matching version 4.8.2 was available from the configured package index."
+    },
+    {
+        "id": 3,
+        "category": "Dependency",
+        "reason": "A required dependency is absent from the environment.",
+        "log": "ERROR: Deployment cannot continue because the runtime dependency libcrypto is missing from the environment."
+    },
+    {
+        "id": 4,
+        "category": "Dependency",
+        "reason": "A required package wheel cannot be located.",
+        "log": "ERROR: Could not locate the requested wheel for package telemetry-adapter."
+    },
+    {
+        "id": 5,
+        "category": "Dependency",
+        "reason": "The dependency resolver cannot resolve conflicting package requirements.",
+        "log": "ERROR: Unable to resolve dependency tree because component A requires library-core version 2 while component B requires version 3."
+    },
+    {
+        "id": 6,
+        "category": "Dependency",
+        "reason": "A required artifact is unavailable in the package repository.",
+        "log": "ERROR: No artifact matching deployment-sdk version 7.1 was found in the configured repository."
+    },
+    {
+        "id": 7,
+        "category": "Authentication",
+        "reason": "An expired access token prevents deployment.",
+        "log": "ERROR: Access token has expired and the deployment request was rejected."
+    },
+    {
+        "id": 8,
+        "category": "Authentication",
+        "reason": "The remote service requires authentication.",
+        "log": "ERROR: Unauthorized: authentication required before accessing the release endpoint."
+    },
+    {
+        "id": 9,
+        "category": "Authentication",
+        "reason": "A service principal is rejected.",
+        "log": "ERROR: Service principal was rejected while requesting access to the deployment resource."
+    },
+    {
+        "id": 10,
+        "category": "Authentication",
+        "reason": "The supplied access token is invalid.",
+        "log": "ERROR: Invalid token supplied by the deployment agent; access denied."
+    },
+    {
+        "id": 11,
+        "category": "Authentication",
+        "reason": "The user identity is rejected by the identity provider.",
+        "log": "ERROR: Identity provider refused to issue an access token for the deployment identity."
+    },
+    {
+        "id": 12,
+        "category": "Authentication",
+        "reason": "A federated identity assertion is rejected.",
+        "log": "ERROR: Federated identity assertion was not accepted by the resource provider."
+    },
+    {
+        "id": 13,
+        "category": "Network",
+        "reason": "The connection to the remote service times out.",
+        "log": "ERROR: Connection timed out while waiting for the artifact repository response."
+    },
+    {
+        "id": 14,
+        "category": "Network",
+        "reason": "The target hostname cannot be resolved.",
+        "log": "ERROR: No such host: packages.internal.example could not be resolved."
+    },
+    {
+        "id": 15,
+        "category": "Network",
+        "reason": "The application cannot establish a connection to the remote endpoint.",
+        "log": "ERROR: Failed to establish a connection to the deployment gateway."
+    },
+    {
+        "id": 16,
+        "category": "Network",
+        "reason": "The network is unreachable.",
+        "log": "ERROR: Network unreachable while attempting to contact the internal build service."
+    },
+    {
+        "id": 17,
+        "category": "Network",
+        "reason": "The remote destination host cannot be reached.",
+        "log": "ERROR: Unable to reach the destination host during deployment package transfer."
+    },
+    {
+        "id": 18,
+        "category": "Network",
+        "reason": "The Docker daemon is unavailable.",
+        "log": "ERROR: Cannot connect to the Docker daemon while preparing the build environment."
+    },
+    {
+        "id": 19,
+        "category": "Build",
+        "reason": "The build configuration contains an unsupported instruction.",
+        "log": "ERROR: Unknown instruction: RUNN in the container build definition."
+    },
+    {
+        "id": 20,
+        "category": "Build",
+        "reason": "A required build script is missing.",
+        "log": "ERROR: Missing script: compile-release in the project configuration."
+    },
+    {
+        "id": 21,
+        "category": "Build",
+        "reason": "The compiler encounters a syntax error.",
+        "log": "ERROR: Compiler encountered an unexpected token while processing the deployment source file."
+    },
+    {
+        "id": 22,
+        "category": "Build",
+        "reason": "The build process cannot generate the required application package.",
+        "log": "ERROR: Unable to generate the application package because the packaging stage failed."
+    },
+    {
+        "id": 23,
+        "category": "Build",
+        "reason": "A required file is missing from the build context.",
+        "log": "ERROR: Copy failed: file not found in build context: config/runtime.yaml."
+    },
+    {
+        "id": 24,
+        "category": "Build",
+        "reason": "The TypeScript compiler reports a compilation error.",
+        "log": "ERROR TS2345: Argument type is not assignable to the expected parameter type."
+    },
+    {
+        "id": 25,
+        "category": "Unknown",
+        "reason": "An unfamiliar release orchestration consistency failure.",
+        "log": "ERROR: Release coordinator rejected the execution snapshot because its transition checksum disagreed with the orchestration ledger."
+    },
+    {
+        "id": 26,
+        "category": "Unknown",
+        "reason": "An unfamiliar deployment metadata synchronization failure.",
+        "log": "ERROR: Deployment metadata synchronization stopped because the environment topology contained contradictory ownership relationships."
+    },
+    {
+        "id": 27,
+        "category": "Unknown",
+        "reason": "An unfamiliar pipeline scheduling failure.",
+        "log": "ERROR: Pipeline scheduler rejected the execution request because its temporal dependency map contained an unsupported cycle."
+    },
+    {
+        "id": 28,
+        "category": "Unknown",
+        "reason": "An unfamiliar artifact verification failure.",
+        "log": "ERROR: Artifact verification failed because the provenance signature referenced an unrecognized lineage record."
+    },
+    {
+        "id": 29,
+        "category": "Unknown",
+        "reason": "An unfamiliar deployment state reconciliation failure.",
+        "log": "ERROR: State reconciliation aborted after the deployment controller detected incompatible resource generations."
+    },
+    {
+        "id": 30,
+        "category": "Unknown",
+        "reason": "An unfamiliar worker coordination failure.",
+        "log": "ERROR: Worker coordination terminated because the execution registry reported an inconsistent ownership epoch."
+    }
+]

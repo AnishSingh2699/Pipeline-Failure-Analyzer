@@ -1,3 +1,4 @@
+import pytest
 from app.analyzer import analyze_log
 
 
@@ -47,7 +48,10 @@ Pipeline finished."""
     result = analyze_log(log)
 
     assert result["category"] == "Network"
-    assert result["evidence"] == "ERROR: Connection timed out while connecting to the database."
+    assert (
+        result["evidence"]
+        == "ERROR: Connection timed out while connecting to the database."
+    )
 
 
 def test_dependency_command_is_not_failure():
@@ -295,8 +299,14 @@ The Docker build process exited with code 1."""
     result = analyze_log(log)
 
     assert result["category"] == "Dependency"
-    assert result["matched_pattern"] == "could not find a version that satisfies the requirement"
-    assert result["evidence"] == "ERROR: Could not find a version that satisfies the requirement nonexistent-package-xyz"
+    assert (
+        result["matched_pattern"]
+        == "could not find a version that satisfies the requirement"
+    )
+    assert (
+        result["evidence"]
+        == "ERROR: Could not find a version that satisfies the requirement nonexistent-package-xyz"
+    )
 
 
 def test_dockerfile_invalid_instruction_is_build_failure():
@@ -483,10 +493,7 @@ ERROR: Connection timed out while contacting package registry."""
 
     assert result["category"] == "Dependency"
     assert result["matched_pattern"] == "no matching distribution"
-    assert (
-    result["evidence"]
-    == "ERROR: No matching distribution found for package-x."
-    )
+    assert result["evidence"] == "ERROR: No matching distribution found for package-x."
 
 
 def test_genuine_error_takes_priority_over_warning():
@@ -783,6 +790,7 @@ def test_multiple_specific_errors_follow_existing_priority():
 
     assert result["category"] == "Authentication"
 
+
 def test_multiple_errors_returns_specific_additional_errors_only():
     log = (
         "INFO: Starting deployment.\n"
@@ -799,19 +807,6 @@ def test_multiple_errors_returns_specific_additional_errors_only():
 
     assert result["additional_errors"][0]["category"] == "Dependency"
 
-def test_multiple_patterns_on_same_line_create_only_one_match():
-    log = (
-        "INFO: Starting deployment.\n"
-        "ERROR: Could not find a version that satisfies the requirement "
-        "requests; no matching distribution found.\n"
-        "ERROR: Authentication failed while accessing the artifact feed.\n"
-    )
-
-    result = analyze_log(log)
-
-    assert result["category"] == "Dependency"
-    assert len(result["additional_errors"]) == 1
-    assert result["additional_errors"][0]["category"] == "Authentication"
 
 def test_multiple_patterns_on_same_line_create_only_one_match():
     log = (
@@ -826,3 +821,212 @@ def test_multiple_patterns_on_same_line_create_only_one_match():
     assert result["category"] == "Dependency"
     assert len(result["additional_errors"]) == 1
     assert result["additional_errors"][0]["category"] == "Authentication"
+
+
+def test_multiple_patterns_on_same_line_create_only_one_match():
+    log = (
+        "INFO: Starting deployment.\n"
+        "ERROR: Could not find a version that satisfies the requirement "
+        "requests; no matching distribution found.\n"
+        "ERROR: Authentication failed while accessing the artifact feed.\n"
+    )
+
+    result = analyze_log(log)
+
+    assert result["category"] == "Dependency"
+    assert len(result["additional_errors"]) == 1
+    assert result["additional_errors"][0]["category"] == "Authentication"
+
+
+def test_dependency_package_absent_from_configured_sources():
+    log = (
+        "ERROR: Package resolution failed because telemetry-core "
+        "was absent from all configured sources."
+    )
+
+    result = analyze_log(log)
+
+    assert result["category"] == "Dependency"
+
+
+def test_dependency_container_image_not_found_in_registry():
+    log = (
+        "ERROR: Container image build-agent:latest could not be pulled "
+        "because the registry does not contain the requested image."
+    )
+
+    result = analyze_log(log)
+
+    assert result["category"] == "Dependency"
+
+
+@pytest.mark.parametrize(
+    "case_id, expected_category, log",
+    [
+        (
+            2,
+            "Authentication",
+            "ERROR: The deployment agent credentials were rejected by the target service.",
+        ),
+        (
+            3,
+            "Network",
+            "ERROR: The remote endpoint stopped responding before the configuration request completed.",
+        ),
+        (
+            4,
+            "Build",
+            "ERROR: Compiler encountered an invalid expression in deployment_config.cs at line 42.",
+        ),
+        (
+            5,
+            "Unknown",
+            "ERROR: Deployment coordinator rejected the transition because the release state vector was inconsistent with its execution ledger.",
+        ),
+        (
+            7,
+            "Authentication",
+            "ERROR: Service account is not authorized to perform the requested deployment operation.",
+        ),
+        (
+            8,
+            "Network",
+            "ERROR: Connection attempt exceeded the configured waiting period without receiving a response.",
+        ),
+        (
+            9,
+            "Build",
+            "ERROR: Project configuration parser encountered an unexpected token in the build definition.",
+        ),
+        (
+            10,
+            "Unknown",
+            "ERROR: Artifact manifest reconciliation failed because its provenance graph contained an unsupported relationship.",
+        ),
+        (
+            11,
+            "Dependency",
+            "ERROR: Package archive could not be located in the configured mirror.\n"
+            "ERROR: Authentication failed while contacting the package service.",
+        ),
+        (
+            12,
+            "Authentication",
+            "ERROR: Deployment credentials were refused by the identity service.\n"
+            "ERROR: Remote host terminated the communication session.",
+        ),
+        (
+            13,
+            "Network",
+            "ERROR: Remote server closed the connection during artifact transfer.\n"
+            "ERROR: Compiler failed to generate the application binary.",
+        ),
+        (
+            14,
+            "Build",
+            "ERROR: Compilation stopped because the source contained an invalid declaration.\n"
+            "ERROR: Required package could not be retrieved from the configured source.",
+        ),
+        (
+            15,
+            "Unknown",
+            "INFO: Previous attempt could not find a version matching the requested package.\n"
+            "ERROR: Deployment scheduler rejected the execution plan because its dependency graph contained a circular state reference.",
+        ),
+        (
+            16,
+            "Dependency",
+            "ERROR: Package archive checksum verification failed and the downloaded library cannot be installed.",
+        ),
+        (
+            17,
+            "Authentication",
+            "ERROR: Deployment session rejected because the supplied credentials are no longer valid.",
+        ),
+        (
+            18,
+            "Network",
+            "ERROR: No valid network route exists to reach the internal deployment endpoint.",
+        ),
+        (
+            19,
+            "Build",
+            "ERROR: Source file parsing stopped after an unexpected end-of-file token was encountered.",
+        ),
+        (
+            20,
+            "Unknown",
+            "ERROR: Execution coordinator detected an invalid transition between two internally consistent workflow snapshots.",
+        ),
+        (
+            21,
+            "Dependency",
+            "ERROR: Dependency resolution stopped because component data-engine requires a release that is not published in the package catalogue.",
+        ),
+        (
+            22,
+            "Authentication",
+            "ERROR: Identity validation completed, but the principal does not hold the role required to modify the deployment environment.",
+        ),
+        (
+            23,
+            "Network",
+            "ERROR: The internal service refused the incoming connection on the configured endpoint.",
+        ),
+        (
+            24,
+            "Build",
+            "ERROR: Code generation completed without producing the source file required by the compilation stage.",
+        ),
+        (
+            25,
+            "Unknown",
+            "ERROR: Workflow scheduler detected a conflict between execution epochs and rejected the pending orchestration request.",
+        ),
+    ],
+)
+def test_robustness_dataset_examples(case_id, expected_category, log):
+    result = analyze_log(log)
+
+    assert result["category"] == expected_category, (
+        f"Robustness example {case_id} was classified as "
+        f"{result['category']} instead of {expected_category}"
+    )
+
+
+@pytest.mark.parametrize(
+    "log, expected_primary, expected_additional",
+    [
+        (
+            "ERROR: Package archive could not be located in the configured mirror.\n"
+            "ERROR: Authentication failed while contacting the package service.",
+            "Dependency",
+            ["Authentication"],
+        ),
+        (
+            "ERROR: Deployment credentials were refused by the identity service.\n"
+            "ERROR: Remote host terminated the communication session.",
+            "Authentication",
+            ["Network"],
+        ),
+        (
+            "ERROR: Remote server closed the connection during artifact transfer.\n"
+            "ERROR: Compiler failed to generate the application binary.",
+            "Network",
+            ["Build"],
+        ),
+        (
+            "ERROR: Compilation stopped because the source contained an invalid declaration.\n"
+            "ERROR: Required package could not be retrieved from the configured source.",
+            "Build",
+            ["Dependency"],
+        ),
+    ],
+)
+def test_robustness_multiple_errors(log, expected_primary, expected_additional):
+    result = analyze_log(log)
+
+    assert result["category"] == expected_primary
+    assert [
+        error["category"] for error in result["additional_errors"]
+    ] == expected_additional

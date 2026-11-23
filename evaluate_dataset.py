@@ -1,10 +1,14 @@
+import sys
 import json
 from pathlib import Path
 
 from app.analyzer import analyze_log
 
+dataset_name = (
+    sys.argv[1] if len(sys.argv) > 1 else "pipeline_logs.json"
+)
 
-DATASET_PATH = Path(__file__).parent / "datasets" / "pipeline_logs.json"
+DATASET_PATH = Path(__file__).parent / "datasets" / dataset_name
 
 with open(DATASET_PATH, "r", encoding="utf-8") as file:
     dataset = json.load(file)
