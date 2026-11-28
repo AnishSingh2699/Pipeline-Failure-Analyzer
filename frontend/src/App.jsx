@@ -330,6 +330,12 @@ function App() {
             <h2>NO FAILURE TO ANALYZE</h2>
             <p>{analysis.message}</p>
           </section>
+        ) : analysis?.status === "Failed" && !analysis?.analysis ? (
+          <section className="error-card">
+            <p className="label">ANALYSIS UNAVAILABLE</p>
+            <h2>FAILURE LOG NOT FOUND</h2>
+            <p>{analysis.message}</p>
+          </section>
         ) : (
           <section className="pipeline-card">
             <div className="pipeline-header">
