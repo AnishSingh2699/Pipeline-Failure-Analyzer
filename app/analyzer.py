@@ -9,6 +9,7 @@ def analyze_log(log: str) -> dict:
         "Dependency": [
             "module not found",
             "no matching distribution",
+            "no distribution matching version",
             "package not found",
             "no module named",
             "could not find a version that satisfies the requirement",
@@ -139,7 +140,13 @@ def analyze_log(log: str) -> dict:
 
         for category, keywords in patterns.items():
             for keyword in keywords:
-                if keyword in line_lower:
+                module_not_found = (
+                    keyword == "module not found"
+                    and "module " in line_lower
+                    and " could not be found" in line_lower
+                )
+
+                if keyword in line_lower or module_not_found:
                     diagnostic_score = 0 if keyword in generic_summaries else 1
 
                     if diagnostic_score == 1 and severity == 2:
