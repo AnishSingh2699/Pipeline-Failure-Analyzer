@@ -45,11 +45,6 @@ def analyze_log(log: str) -> dict:
             "deployment credentials were refused",
             "supplied credentials are no longer valid",
             "principal does not hold the role required",
-            "deployment agent credentials were rejected",
-            "service account is not authorized",
-            "deployment credentials were refused",
-            "supplied credentials are no longer valid",
-            "principal does not hold the role required",
         ],
         "Network": [
             "connection timed out",
@@ -63,12 +58,6 @@ def analyze_log(log: str) -> dict:
             "could not establish a route",
             "closed the tcp session before returning",
             "returned servfail",
-            "remote endpoint stopped responding",
-            "connection attempt exceeded the configured waiting period",
-            "remote server closed the connection",
-            "terminated the communication session",
-            "no valid network route exists",
-            "service refused the incoming connection",
             "remote endpoint stopped responding",
             "connection attempt exceeded the configured waiting period",
             "remote server closed the connection",
@@ -96,11 +85,7 @@ def analyze_log(log: str) -> dict:
             "source file parsing stopped",
             "code generation completed without producing the source file",
             "compiler encountered an invalid expression",
-            "configuration parser encountered an unexpected token",
-            "compilation stopped because",
             "compiler failed to generate",
-            "source file parsing stopped",
-            "code generation completed without producing the source file",
         ],
     }
 
@@ -132,7 +117,7 @@ def analyze_log(log: str) -> dict:
         else:
             severity = 1
 
-        if severity == 2:
+        if severity == 2 and unknown_evidence is None:
             unknown_evidence = line
 
         if severity == 0:
