@@ -709,23 +709,9 @@ def test_multiple_errors_returns_specific_additional_errors_only():
 
     assert result["category"] == "Authentication"
     assert len(result["additional_errors"]) == 1
-
     assert result["additional_errors"][0]["category"] == "Dependency"
-
-
-def test_multiple_patterns_on_same_line_create_only_one_match():
-    log = (
-        "INFO: Starting deployment.\n"
-        "ERROR: Could not find a version that satisfies the requirement "
-        "requests; no matching distribution found.\n"
-        "ERROR: Authentication failed while accessing the artifact feed.\n"
-    )
-
-    result = analyze_log(log)
-
-    assert result["category"] == "Dependency"
-    assert len(result["additional_errors"]) == 1
-    assert result["additional_errors"][0]["category"] == "Authentication"
+    assert result["ambiguous"] is True
+    assert result["candidate_categories"] == ["Authentication", "Dependency"]
 
 
 def test_multiple_patterns_on_same_line_create_only_one_match():
@@ -935,3 +921,77 @@ def test_robustness_multiple_errors(log, expected_primary, expected_additional):
     assert [
         error["category"] for error in result["additional_errors"]
     ] == expected_additional
+
+
+def test_conflicting_categories_are_flagged_as_ambiguous():
+    log = (
+        "ERROR: Authentication failed while accessing the artifact feed.\n"
+        "ERROR: Connection timed out while contacting the registry.\n"
+        "ERROR: Build failed.\n"
+    )
+
+    result = analyze_log(log)
+
+    assert result["category"] == "Authentication"
+    assert result["ambiguous"] is True
+    assert result["candidate_categories"] == [
+        "Authentication",
+        "Network",
+    ]
+    assert len(result["additional_errors"]) == 1
+    assert result["additional_errors"][0]["category"] == "Network"
+
+
+def test_same_category_errors_are_not_ambiguous():
+    log = (
+        "ERROR: Authentication failed while accessing the artifact feed.\n"
+        "ERROR: Authentication failed while contacting the package service."
+    )
+
+    result = analyze_log(log)
+
+    assert result["category"] == "Authentication"
+    assert result["ambiguous"] is False
+    assert result["candidate_categories"] == ["Authentication"]
+    assert len(result["additional_errors"]) >= 1
+
+
+def test_unknown_failure_has_no_candidate_categories():
+    log = (
+        "ERROR: Application configuration validation failed - "
+        "unsupported deployment profile identifier detected."
+    )
+
+    result = analyze_log(log)
+
+    assert result["category"] == "Unknown"
+    assert result["ambiguous"] is False
+    assert result["candidate_categories"] == []
+    assert result["additional_errors"] == []
+
+
+def test_specific_category_has_high_confidence():
+    result = analyze_log("ERROR: Authentication failed.")
+    assert result["confidence"] == "High"
+
+
+def test_conflicting_categories_have_low_confidence():
+    log = (
+        "ERROR: Authentication failed.\n"
+        "ERROR: No matching distribution found for example-package."
+    )
+    result = analyze_log(log)
+    assert result["ambiguous"] is True
+    assert result["confidence"] == "Low"
+
+
+def test_unknown_has_low_confidence():
+    result = analyze_log("ERROR: Unsupported deployment profile identifier.")
+    assert result["category"] == "Unknown"
+    assert result["confidence"] == "Low"
+
+
+def test_generic_summary_has_low_confidence():
+    result = analyze_log("ERROR: Build failed.")
+    assert result["category"] == "Build"
+    assert result["confidence"] == "Low"

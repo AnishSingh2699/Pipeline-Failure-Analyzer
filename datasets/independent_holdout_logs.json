@@ -1,0 +1,152 @@
+[
+    {
+        "id": "H01",
+        "category": "Dependency",
+        "reason": "The requested library release is absent from the configured package feed.",
+        "log": "Preparing application environment...\nThe package feed returned HTTP 404 for library telemetry-adapter, and no compatible release was listed.\nEnvironment preparation stopped."
+    },
+    {
+        "id": "H02",
+        "category": "Dependency",
+        "reason": "The selected package version is excluded by the project's version constraints.",
+        "log": "Resolving application components...\nVersion constraints for data-client exclude every release currently published by the package source.\nComponent resolution stopped."
+    },
+    {
+        "id": "H03",
+        "category": "Dependency",
+        "reason": "A required third-party library is unavailable in the build agent's local package cache and remote source.",
+        "log": "Restoring application environment...\nThe build agent cache contains no copy of image-codec, and the configured source did not return the library.\nRestore operation aborted."
+    },
+    {
+        "id": "H04",
+        "category": "Dependency",
+        "reason": "Two required components demand incompatible releases of a shared library.",
+        "log": "Preparing runtime components...\nmodule-ui requires shared-runtime 4.x, while module-reporting is locked to shared-runtime 3.x. The environment cannot satisfy both constraints.\nPreparation stopped."
+    },
+    {
+        "id": "H05",
+        "category": "Dependency",
+        "reason": "The package manager cannot obtain a required transitive component.",
+        "log": "Installing application components...\nThe package manager could not download transitive component compression-core from the configured mirror; installation did not complete.\nSetup terminated."
+    },
+    {
+        "id": "H06",
+        "category": "Authentication",
+        "reason": "The identity provider rejects the application's client credentials during OAuth exchange.",
+        "log": "Requesting deployment identity...\nOAuth client exchange returned invalid_client for application registration deploy-worker.\nIdentity acquisition stopped."
+    },
+    {
+        "id": "H07",
+        "category": "Authentication",
+        "reason": "The pipeline identity lacks the required permission to modify the target resource.",
+        "log": "Applying release configuration...\nThe pipeline identity is missing the permission to update resource group staging-west.\nThe resource operation was not performed."
+    },
+    {
+        "id": "H08",
+        "category": "Authentication",
+        "reason": "A signed identity assertion fails validation at the target service.",
+        "log": "Starting cloud deployment...\nThe target service could not validate the signature on the workload identity assertion.\nDeployment request was declined."
+    },
+    {
+        "id": "H09",
+        "category": "Authentication",
+        "reason": "The registry refuses the credential exchange for a private image repository.",
+        "log": "Retrieving private container image...\nThe registry login exchange returned an invalid credential response for repository team-release/api.\nImage retrieval stopped."
+    },
+    {
+        "id": "H10",
+        "category": "Authentication",
+        "reason": "The certificate used to establish the deployment identity is outside its validity period.",
+        "log": "Establishing deployment identity...\nThe client certificate presented by release-agent is outside its validity period.\nThe identity handshake was not accepted."
+    },
+    {
+        "id": "H11",
+        "category": "Network",
+        "reason": "The TLS handshake does not complete with the remote service.",
+        "log": "Contacting artifact service...\nThe TLS negotiation with artifacts.internal.example remained incomplete until the client abandoned the request.\nArtifact retrieval stopped."
+    },
+    {
+        "id": "H12",
+        "category": "Network",
+        "reason": "The route to the remote subnet is unavailable.",
+        "log": "Starting integration test...\nThe gateway has no forwarding entry for destination subnet 10.44.8.0/24.\nThe integration endpoint could not be contacted."
+    },
+    {
+        "id": "H13",
+        "category": "Network",
+        "reason": "The remote service resets the socket during data transfer.",
+        "log": "Uploading deployment bundle...\nThe peer reset the socket while the bundle was being transmitted.\nUpload did not complete."
+    },
+    {
+        "id": "H14",
+        "category": "Network",
+        "reason": "DNS resolution returns no usable address for the service name.",
+        "log": "Starting service discovery...\nName lookup for packages.edge.example returned an empty address record set.\nThe client could not proceed to the service."
+    },
+    {
+        "id": "H15",
+        "category": "Network",
+        "reason": "A proxy tunnel cannot be established to the requested endpoint.",
+        "log": "Downloading release metadata...\nThe forward proxy declined to create a tunnel to downloads.example.net:443.\nMetadata retrieval was interrupted."
+    },
+    {
+        "id": "H16",
+        "category": "Build",
+        "reason": "The source contains an unterminated string literal.",
+        "log": "Preparing application output...\nFile src/settings.py contains an unterminated string literal at line 38, column 17.\nThe source validation stage stopped."
+    },
+    {
+        "id": "H17",
+        "category": "Build",
+        "reason": "The linker reports duplicate symbol definitions when creating the executable.",
+        "log": "Creating application executable...\nLink stage found duplicate definition of symbol initialize_runtime in modules core.o and startup.o.\nExecutable creation did not finish."
+    },
+    {
+        "id": "H18",
+        "category": "Build",
+        "reason": "A required source file is absent from the checkout used by the build.",
+        "log": "Preparing web application bundle...\nEntry point src/bootstrap.ts was not present in the checked-out workspace.\nThe bundling stage could not continue."
+    },
+    {
+        "id": "H19",
+        "category": "Build",
+        "reason": "The project build configuration contains an invalid property value.",
+        "log": "Loading project configuration...\nProperty TargetFrameworks in Build.props contains an unsupported value 'netX-preview'.\nProject preparation was halted."
+    },
+    {
+        "id": "H20",
+        "category": "Build",
+        "reason": "The code generator produces an invalid source declaration that prevents compilation.",
+        "log": "Running source generation...\nGenerated file obj/Models.g.cs contains a declaration with no type identifier at line 74.\nThe generated source could not be accepted by the language toolchain."
+    },
+    {
+        "id": "H21",
+        "category": "Unknown",
+        "reason": "The release is blocked by a manual approval decision rather than a recognized technical failure category.",
+        "log": "Release workflow entered the approval stage...\nThe change advisory board declined the production release request.\nWorkflow status: Rejected."
+    },
+    {
+        "id": "H22",
+        "category": "Unknown",
+        "reason": "The cloud subscription has exhausted its deployment quota.",
+        "log": "Provisioning deployment environment...\nThe subscription has reached its regional public IP allocation limit.\nProvisioning request was rejected by the resource control plane."
+    },
+    {
+        "id": "H23",
+        "category": "Unknown",
+        "reason": "The deployment controller detects an invalid lifecycle transition.",
+        "log": "Reconciling release state...\nResource deployment-482 is marked as both Archived and AwaitingActivation in the control record.\nThe controller refused the requested state transition."
+    },
+    {
+        "id": "H24",
+        "category": "Unknown",
+        "reason": "A policy engine blocks the release because a required governance attestation is missing.",
+        "log": "Evaluating release governance...\nThe production change record has no completed risk attestation attached.\nThe governance policy prevented the workflow from advancing."
+    },
+    {
+        "id": "H25",
+        "category": "Unknown",
+        "reason": "The deployment is rejected because the target environment is in a maintenance lock state.",
+        "log": "Submitting environment update...\nEnvironment prod-eu-2 is currently under an administrator maintenance lock.\nThe control plane declined the requested update."
+    }
+]

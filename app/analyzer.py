@@ -173,19 +173,35 @@ def analyze_log(log: str) -> dict:
         primary_match = specific_matches[0]
         additional_errors = specific_matches[1:]
 
+        candidate_categories = list(
+            dict.fromkeys(match["category"] for match in specific_matches)
+        )
+
+        ambiguous = len(candidate_categories) > 1
+
         return {
             **primary_match,
             "additional_errors": additional_errors,
+            "ambiguous": ambiguous,
+            "candidate_categories": candidate_categories,
+            "confidence": "Low" if ambiguous else "High",
         }
 
     if best_match is not None:
         return {
             **best_match,
             "additional_errors": [],
+            "ambiguous": False,
+            "candidate_categories": [best_match["category"]],
+            "confidence": "Low",
         }
 
     return {
         "category": "Unknown",
         "matched_pattern": None,
         "evidence": unknown_evidence,
+        "additional_errors": [],
+        "ambiguous": False,
+        "candidate_categories": [],
+        "confidence": "Low",
     }

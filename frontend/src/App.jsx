@@ -340,7 +340,7 @@ function App() {
           <section className="pipeline-card">
             <div className="pipeline-header">
               <div>
-                <p className="label">LATEST PIPELINE</p>
+                <p className="label">PIPELINE ANALYSIS</p>
                 <h2>{analysis ? analysis.run_name : "Waiting..."}</h2>
               </div>
 
@@ -351,24 +351,64 @@ function App() {
 
             <div className="failure-info">
               <p className="label">FAILURE CATEGORY</p>
+
               <h2>
-                {analysis
-                  ? analysis.analysis.category.toUpperCase()
-                  : "WAITING"}
+                {analysis?.analysis?.category?.toUpperCase() || "WAITING"}
               </h2>
+
               <p>
-                {analysis ? analysis.analysis.matched_pattern : "Waiting..."}
+                {analysis?.analysis?.matched_pattern || "No pattern available"}
               </p>
+
+              {analysis?.analysis?.confidence != null && (
+                <div className="confidence-info">
+                  <p className="label">CONFIDENCE</p>
+                  <strong>{analysis.analysis.confidence}</strong>
+                </div>
+              )}
             </div>
+
+            {analysis?.analysis?.ambiguous && (
+              <div className="ambiguity-warning">
+                <p className="label">MULTIPLE CATEGORIES DETECTED</p>
+
+                <p>
+                  Multiple failure categories matched this pipeline log. Review
+                  the evidence before confirming the root cause.
+                </p>
+
+                <div className="candidate-categories">
+                  {(analysis.analysis.candidate_categories || []).map(
+                    (category) => (
+                      <span className="category-badge" key={category}>
+                        {category}
+                      </span>
+                    ),
+                  )}
+                </div>
+              </div>
+            )}
 
             <div className="evidence">
               <p className="label">EVIDENCE</p>
-              <p>
-                {analysis
-                  ? analysis.analysis.evidence
-                  : "Waiting for analysis..."}
-              </p>
+
+              <p>{analysis?.analysis?.evidence || "No evidence available."}</p>
             </div>
+
+            {analysis?.analysis?.additional_errors?.length > 0 && (
+              <div className="additional-errors">
+                <p className="label">ADDITIONAL ERRORS</p>
+
+                {analysis.analysis.additional_errors.map((item, index) => (
+                  <div className="additional-error-item" key={index}>
+                    <strong>{item.category}</strong>
+                    <p>
+                      {item.evidence || item.line || "No evidence available."}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
 
             <button onClick={analyzePipeline} disabled={loading}>
               {loading ? "ANALYZING..." : "ANALYZE AGAIN"}

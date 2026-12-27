@@ -443,3 +443,53 @@ button:hover {
   display: block;
   margin-top: 18px;
 }
+
+.confidence-info {
+  margin-top: 16px;
+}
+
+.confidence-info strong {
+  font-size: 1.1rem;
+}
+
+.ambiguity-warning {
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid #d97706;
+  border-radius: 10px;
+  background: rgba(217, 119, 6, 0.1);
+}
+
+.ambiguity-warning .label {
+  color: #d97706;
+}
+
+.candidate-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.category-badge {
+  padding: 5px 12px;
+  border: 1px solid #d97706;
+  border-radius: 20px;
+  font-size: 0.85rem;
+}
+
+.additional-errors {
+  margin-top: 16px;
+}
+
+.additional-error-item {
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid #64748b;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+.additional-error-item p {
+  margin: 6px 0 0;
+}
